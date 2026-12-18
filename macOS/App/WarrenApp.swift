@@ -14,7 +14,10 @@ struct WarrenApp: App {
                 .environmentObject(commands)
                 .frame(minWidth: 720, minHeight: 520)
                 #if DEBUG
-                .task { await DebugTestHook.run(store: store) }
+                .task {
+                    if ProcessInfo.processInfo.environment["WARREN_TEST_STYLE"] == "light" { NSApp.appearance = NSAppearance(named: .aqua) }
+                    await DebugTestHook.run(store: store)
+                }
                 #endif
         }
         .defaultSize(width: 860, height: 640)
@@ -31,11 +34,14 @@ struct WarrenApp: App {
         }
 
         MenuBarExtra {
-            MenuBarContent().environmentObject(store)
+            MenuBarPanel()
+                .environmentObject(store)
+                .environmentObject(commands)
         } label: {
-            Image(systemName: store.tunnels.contains { $0.status == .connected } ? "lock.shield.fill" : "lock.shield")
+            Image(nsImage: store.tunnels.contains { $0.status == .connected } ? MenuBarIcon.on : MenuBarIcon.off)
                 .accessibilityLabel(Text(verbatim: "Warren"))
         }
+        .menuBarExtraStyle(.window)
     }
 }
 
@@ -63,26 +69,5 @@ private struct OpenMainButton: View {
             openWindow(id: "main")
             action()
         }
-    }
-}
-
-private struct MenuBarContent: View {
-    @EnvironmentObject private var store: TunnelStore
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        ForEach(store.tunnels) { tunnel in
-            Toggle(tunnel.name, isOn: Binding(
-                get: { tunnel.status.isActive },
-                set: { _ in Task { await store.toggle(tunnel) } }
-            ))
-        }
-        if store.tunnels.isEmpty { Text("No Tunnels") }
-        Divider()
-        Button("Open Warren") {
-            openWindow(id: "main")
-            NSApp.activate()
-        }
-        Button("Quit Warren") { NSApp.terminate(nil) }
     }
 }
