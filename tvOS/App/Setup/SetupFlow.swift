@@ -121,6 +121,7 @@ struct TunnelAddedView: View {
 /// A QR code that always shows what it contains, so people can see where it leads.
 struct LabeledQRCode: View {
     let content: String
+    var note: String?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -139,6 +140,12 @@ struct LabeledQRCode: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            if let note {
+                Text(note)
+                    .font(.system(size: 22))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
     }
 
@@ -212,7 +219,7 @@ struct WebSetupView: View {
             }
             .frame(maxWidth: 900, alignment: .leading)
             if let link = server.link {
-                LabeledQRCode(content: link).frame(width: 560)
+                LabeledQRCode(content: link, note: "The part after # is the code. Your browser never sends it.").frame(width: 560)
             }
         }
         #if DEBUG

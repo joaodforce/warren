@@ -74,7 +74,8 @@ struct TunnelListView: View {
             }
             .alert(
                 "Something went wrong",
-                isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })
+                // An alert can't show over another screen, and trying to would close that screen.
+                isPresented: Binding(get: { store.lastError != nil && !isAdding }, set: { if !$0 { store.lastError = nil } })
             ) {
                 Button("OK", role: .cancel) { store.lastError = nil }
             } message: {

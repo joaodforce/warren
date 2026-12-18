@@ -56,7 +56,7 @@ The + button offers three ways:
 - **Set Up via Local Web Page** serves one page from the TV. The server only runs while that screen is open. It stops after a tunnel is added, or after 10 minutes.
 - **Set Up Manually** is for typing or pasting a config on the TV.
 
-The web page is plain http, because browsers don't trust a certificate made by a TV. The page itself encrypts the config, private key included, before sending it. The key comes from a random one-time code shown on the TV (60 bits, ChaCha20-Poly1305), and the TV rejects anything that wasn't encrypted with it. The QR code holds the same code after the `#` in the address, a part browsers don't send. This protects you from others listening on the network. It can't protect you from someone who can change the page on its way to your browser, so use a network you trust.
+The web page is plain http, because browsers don't trust a certificate made by a TV. The page itself encrypts the config, private key included, before sending it. The key comes from a random one-time code shown on the TV (60 bits, ChaCha20-Poly1305), and the TV rejects anything that wasn't encrypted with it. The QR code holds the same code after the `#` in the address, a part browsers don't send. Someone who records the traffic would have to guess the code, and each guess takes 20,000 rounds of SHA-256. At about 22 billion SHA-256 hashes a second, roughly one fast graphics card, that's over 10,000 years on average. So this protects you from others listening on the network. It can't protect you from someone who can change the page on its way to your browser, so use a network you trust.
 
 ### iCloud sync
 

@@ -12,6 +12,7 @@ struct WarrenApp: App {
         WindowGroup {
             TunnelListView()
                 .environmentObject(store)
+                .environmentObject(tvSetup)
                 .onAppear { tvSetup.start() }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { tvSetup.start() }
