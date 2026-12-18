@@ -10,6 +10,9 @@ struct WarrenApp: App {
         WindowGroup {
             TunnelListView()
                 .environmentObject(store)
+                #if DEBUG
+                .task { await DebugTestHook.run(store: store) }
+                #endif
         }
     }
 }

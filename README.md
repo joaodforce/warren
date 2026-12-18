@@ -48,11 +48,11 @@ Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joa
 
 Tunnels sync through the CloudKit container `iCloud.dev.joaodforce.warren`, in the user's private database, using CKSyncEngine. Each tunnel is a `Tunnel` record in the `Tunnels` zone, and its config is stored in `encryptedValues`. A tunnel added on the iPhone shows up on the Apple TV, and deleting it removes it everywhere.
 
-**Status: untested.** Sync builds, but it needs signed builds on real devices signed in to the same Apple ID.
+**Status: early.** A tunnel added on an Apple TV has synced to an iPhone. Syncing from the iPhone to the TV, edits and deletes haven't been tested on devices yet.
 
 ### Simulators
 
-VPN tunnels don't run in the Simulator. Both apps build and open there, but to add and connect tunnels you need real devices on tvOS 17 or iOS 17 or later, signed with a paid developer account.
+VPN tunnels don't run in the Simulator. Both apps build and open there, but to add and connect tunnels you need real devices on tvOS 17 or iOS 17 or later, signed with a paid developer account. [TESTING.md](TESTING.md) explains how to run a disposable WireGuard server for that.
 
 ## Credits
 
