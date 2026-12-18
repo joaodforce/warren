@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Warren</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16324A"/>
+      <stop offset="1" stop-color="#0B1826"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F7A6B"/>
+      <stop offset="1" stop-color="#1C4F47"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.78" r="0.75">
+      <stop offset="0" stop-color="#FFE3A3"/>
+      <stop offset="0.45" stop-color="#FFB547"/>
+      <stop offset="1" stop-color="#E0712B"/>
+    </radialGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+
+  <!-- hill -->
+  <path d="M0 760 C 120 470, 340 360, 512 360 C 684 360, 904 470, 1024 760 L1024 1024 L0 1024 Z" fill="url(#hill)"/>
+
+  <!-- tunnel rings: depth of the burrow -->
+  <path d="M272 900 L272 700 A240 240 0 0 1 752 700 L752 900 Z" fill="#123B36"/>
+  <path d="M320 900 L320 708 A192 192 0 0 1 704 708 L704 900 Z" fill="#0C2B28"/>
+
+  <!-- the lit passage -->
+  <path d="M372 900 L372 716 A140 140 0 0 1 652 716 L652 900 Z" fill="url(#glow)"/>
+
+  <!-- ground line -->
+  <rect x="200" y="892" width="624" height="20" rx="10" fill="#0B1826" opacity="0.55"/>
+
+  <!-- small connected burrow entrances: the network -->
+  <g fill="#FFB547">
+    <circle cx="196" cy="236" r="18" opacity="0.9"/>
+    <circle cx="828" cy="236" r="18" opacity="0.9"/>
+    <circle cx="512" cy="164" r="22"/>
+  </g>
+  <path d="M196 236 L512 164 L828 236" fill="none" stroke="#FFB547" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+</svg>

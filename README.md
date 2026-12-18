@@ -15,8 +15,8 @@ The official WireGuard app doesn't run on Apple TV, and the third-party clients 
 ## Roadmap
 
 1. ✅ **Project setup.** Name, logo, repo, bundle IDs, App Group and iCloud container.
-2. **A tunnel on Apple TV.** Port WireGuardKit and the packet tunnel extension to tvOS, with a simple TV interface.
-3. **iOS companion with iCloud sync.** Connect on the iPhone itself, and save profiles to your CloudKit private database so they show up on the Apple TV automatically.
+2. 🚧 **A tunnel on Apple TV.** Port WireGuardKit and the packet tunnel extension to tvOS, with a simple TV interface.
+3. 🚧 **iOS companion with iCloud sync.** Connect on the iPhone itself, and save profiles to your CloudKit private database so they show up on the Apple TV automatically.
 4. **Import fallbacks, then release.** A page served by the TV on your local network, and a QR code sent from your phone. Then TestFlight and the App Store.
 
 ## Building
@@ -29,11 +29,30 @@ xcodegen generate
 open Warren.xcodeproj
 ```
 
-The Xcode project is generated from `project.yml`, so make project changes there. Your Apple Developer team is set once, as `DEVELOPMENT_TEAM` near the top of that file.
+Pick the `Warren-tvOS` or `Warren-iOS` scheme. The Xcode project is generated from `project.yml`, so make project changes there. Your Apple Developer team is set once, as `DEVELOPMENT_TEAM` near the top of that file.
 
-Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joaodforce/wireguard-apple/tree/tvos-support) that adds tvOS support. The `WireGuardGoBridgetvOS` target builds wireguard-go with Go as part of the build.
+Warren is one universal app: the tvOS and iOS apps share the bundle ID `dev.joaodforce.warren`, their tunnel extensions share `dev.joaodforce.warren.tunnel`, and all of them use the App Group `group.dev.joaodforce.warren`.
 
-VPN tunnels don't run in the tvOS Simulator. The app builds and opens there, but to add and connect tunnels you need a real Apple TV on tvOS 17 or later, signed with a paid developer account.
+### Layout
+
+| Folder | What's in it |
+| --- | --- |
+| `Shared/Model` | Tunnel config parsing and the VPN profile format, used by the apps and the tunnel extensions |
+| `Shared/App` | The tunnel store (NETunnelProviderManager) and iCloud sync, used by both apps |
+| `TunnelExtension` | The packet tunnel provider, built for tvOS and iOS |
+| `tvOS`, `iOS` | Each platform's interface, Info.plist, entitlements and assets |
+
+Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joaodforce/wireguard-apple/tree/tvos-support) that adds tvOS support. The `WireGuardGoBridge` targets build wireguard-go with Go as part of the build.
+
+### iCloud sync
+
+Tunnels sync through the CloudKit container `iCloud.dev.joaodforce.warren`, in the user's private database, using CKSyncEngine. Each tunnel is a `Tunnel` record in the `Tunnels` zone, and its config is stored in `encryptedValues`. A tunnel added on the iPhone shows up on the Apple TV, and deleting it removes it everywhere.
+
+**Status: untested.** Sync builds, but it needs signed builds on real devices signed in to the same Apple ID.
+
+### Simulators
+
+VPN tunnels don't run in the Simulator. Both apps build and open there, but to add and connect tunnels you need real devices on tvOS 17 or iOS 17 or later, signed with a paid developer account.
 
 ## Credits
 

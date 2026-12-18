@@ -20,6 +20,10 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIRequiredDeviceCapabilities</key>
@@ -30,7 +34,9 @@
 	<string>Automatic</string>
 	<key>WarrenAppGroup</key>
 	<string>$(WARREN_APP_GROUP)</string>
+	<key>WarrenICloudContainer</key>
+	<string>$(WARREN_ICLOUD_CONTAINER)</string>
 	<key>WarrenTunnelBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER).tunnel</string>
+	<string>$(WARREN_TUNNEL_BUNDLE_ID)</string>
 </dict>
 </plist>

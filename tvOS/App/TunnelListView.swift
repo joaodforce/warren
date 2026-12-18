@@ -22,6 +22,11 @@ struct TunnelListView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
+                    if let iCloudStatus = store.iCloudStatus {
+                        Label(iCloudStatus, systemImage: "icloud")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .frame(width: 420)
 
@@ -36,7 +41,7 @@ struct TunnelListView: View {
                             }
                         }
                         if store.tunnels.isEmpty {
-                            Text("No tunnels yet. Add one with a WireGuard config.")
+                            Text("No tunnels yet. Add one here, or add it in Warren on your iPhone and it appears here through iCloud.")
                                 .foregroundStyle(.secondary)
                         }
                     }
