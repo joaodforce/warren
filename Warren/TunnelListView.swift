@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: MIT
+
+import SwiftUI
+
+struct TunnelListView: View {
+    @EnvironmentObject private var store: TunnelStore
+    @State private var isAdding = false
+    @State private var tunnelToDelete: Tunnel?
+
+    var body: some View {
+        NavigationStack {
+            HStack(alignment: .top, spacing: 80) {
+                VStack(spacing: 24) {
+                    Image("Logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 260, height: 260)
+                        .clipShape(RoundedRectangle(cornerRadius: 48, style: .continuous))
+                    Text("Warren")
+                        .font(.title2.bold())
+                    Text("Select a tunnel to connect or disconnect. Press and hold to delete it.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(width: 420)
+
+                List {
+                    Section {
+                        ForEach(store.tunnels) { tunnel in
+                            TunnelRow(tunnel: tunnel) {
+                                Task { await store.toggle(tunnel) }
+                            }
+                            .contextMenu {
+                                Button("Delete", role: .destructive) { tunnelToDelete = tunnel }
+                            }
+                        }
+                        if store.tunnels.isEmpty {
+                            Text("No tunnels yet. Add one with a WireGuard config.")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Section {
+                        Button {
+                            isAdding = true
+                        } label: {
+                            Label("Add Tunnel", systemImage: "plus")
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 80)
+            .navigationTitle("Tunnels")
+            .sheet(isPresented: $isAdding) {
+                AddTunnelView()
+            }
+            .alert(
+                "Delete \(tunnelToDelete?.name ?? "tunnel")?",
+                isPresented: Binding(get: { tunnelToDelete != nil }, set: { if !$0 { tunnelToDelete = nil } })
+            ) {
+                Button("Delete", role: .destructive) {
+                    if let tunnel = tunnelToDelete { Task { await store.delete(tunnel) } }
+                    tunnelToDelete = nil
+                }
+                Button("Cancel", role: .cancel) { tunnelToDelete = nil }
+            }
+            .alert(
+                "Something went wrong",
+                isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })
+            ) {
+                Button("OK", role: .cancel) { store.lastError = nil }
+            } message: {
+                Text(store.lastError ?? "")
+            }
+        }
+    }
+}
+
+private struct TunnelRow: View {
+    let tunnel: Tunnel
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 24) {
+                Circle()
+                    .fill(tunnel.status == .connected ? Color.green : (tunnel.status.isActive ? Color.orange : Color.gray))
+                    .frame(width: 20, height: 20)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tunnel.name).font(.headline)
+                    if !tunnel.server.isEmpty {
+                        Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Text(tunnel.status.label)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Image(systemName: tunnel.status.isActive ? "stop.circle" : "play.circle")
+                    .font(.title3)
+            }
+        }
+    }
+}

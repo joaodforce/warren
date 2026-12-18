@@ -1,0 +1,101 @@
+# Warren's Xcode project is generated from this file with XcodeGen:
+#   xcodegen generate
+# Commit changes here, not to Warren.xcodeproj.
+name: Warren
+options:
+  bundleIdPrefix: dev.joaodforce
+  deploymentTarget:
+    tvOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # Your Apple Developer team. This is the only place it is set.
+    DEVELOPMENT_TEAM: R8D82TKAX4
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TVOS_DEPLOYMENT_TARGET: "17.0"
+    WARREN_APP_GROUP: group.dev.joaodforce.warren
+
+packages:
+  WireGuardKit:
+    url: https://github.com/joaodforce/wireguard-apple
+    branch: tvos-support
+
+targets:
+  Warren:
+    type: application
+    platform: tvOS
+    sources:
+      - path: Warren
+      - path: Shared
+    dependencies:
+      - package: WireGuardKit
+      - target: WarrenTunnel
+    entitlements:
+      path: Warren/Warren.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(WARREN_APP_GROUP)
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+    info:
+      path: Warren/Info.plist
+      properties:
+        CFBundleDisplayName: Warren
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arm64]
+        UIUserInterfaceStyle: Automatic
+        WarrenAppGroup: $(WARREN_APP_GROUP)
+        WarrenTunnelBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER).tunnel
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.joaodforce.warren
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        TARGETED_DEVICE_FAMILY: "3"
+
+  WarrenTunnel:
+    type: app-extension
+    platform: tvOS
+    sources:
+      - path: WarrenTunnel
+      - path: Shared
+    dependencies:
+      - target: WireGuardGoBridgetvOS
+      - package: WireGuardKit
+    entitlements:
+      path: WarrenTunnel/WarrenTunnel.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(WARREN_APP_GROUP)
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
+    info:
+      path: WarrenTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: WarrenTunnel
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+        WarrenAppGroup: $(WARREN_APP_GROUP)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.joaodforce.warren.tunnel
+        TARGETED_DEVICE_FAMILY: "3"
+
+  # Builds libwg-go.a (wireguard-go) from the WireGuardKit checkout, as the
+  # WireGuardKit README describes. Swift packages cannot build Go themselves.
+  WireGuardGoBridgetvOS:
+    type: ""
+    platform: tvOS
+    legacy:
+      toolPath: /usr/bin/make
+      arguments: $(ACTION)
+      workingDirectory: $(BUILD_DIR)/../../SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo
+      passSettings: true
+    settings:
+      base:
+        SDKROOT: appletvos
+        SUPPORTED_PLATFORMS: appletvos appletvsimulator
