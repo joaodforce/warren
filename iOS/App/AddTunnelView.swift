@@ -23,6 +23,8 @@ struct AddTunnelView: View {
     let source: Source
     /// The Apple TV the tunnel goes to. Nil saves it on this device.
     var destination: String?
+    /// A warning to show above the form.
+    var notice: String?
     var send: ((_ name: String, _ config: String) async throws -> Void)?
 
     @EnvironmentObject private var store: TunnelStore
@@ -76,6 +78,11 @@ struct AddTunnelView: View {
 
     private var form: some View {
         Form {
+            if let notice {
+                Section {
+                    Label(notice, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
+                }
+            }
             Section("Name") {
                 TextField("For example Home or Office", text: $name)
                     .textInputAutocapitalization(.words)

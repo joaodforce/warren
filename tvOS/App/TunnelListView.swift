@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 
+import Network
 import SwiftUI
 
 struct TunnelListView: View {
     @EnvironmentObject private var store: TunnelStore
+    @StateObject private var phoneSetup = PhoneSetupSession()
     @State private var isAdding = false
     @State private var tunnelToDelete: Tunnel?
 
@@ -59,8 +61,20 @@ struct TunnelListView: View {
             #if DEBUG
             .onAppear { if ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] != nil { isAdding = true } }
             #endif
+            .onAppear {
+                phoneSetup.save = { id, name, config in
+                    try await store.add(id: id ?? UUID(), name: name, wgQuickConfig: config)
+                }
+                #if DEBUG
+                // Lets the Mac stand in for an iPhone, over plain TCP: see TESTING.md.
+                if let peer = ProcessInfo.processInfo.environment["WARREN_TEST_PEER"]?.split(separator: ":"), peer.count == 2, let port = NWEndpoint.Port(String(peer[1])) {
+                    phoneSetup.connect(to: .hostPort(host: NWEndpoint.Host(String(peer[0])), port: port), using: .tcp, deviceName: UIDevice.current.name)
+                }
+                #endif
+            }
             .fullScreenCover(isPresented: $isAdding) {
                 SetupMenuView()
+                    .environmentObject(phoneSetup)
             }
             .alert(
                 "Delete \(tunnelToDelete?.name ?? "tunnel")?",

@@ -258,17 +258,7 @@ struct WebSetupView: View {
 struct PhoneSetupView: View {
     let close: () -> Void
 
-    private enum Step: Equatable {
-        case choose
-        case connecting
-        case waiting
-        case added(UUID)
-        case failed(String)
-    }
-
-    @EnvironmentObject private var store: TunnelStore
-    @State private var step: Step = .choose
-    @State private var session: Task<Void, Never>?
+    @EnvironmentObject private var session: PhoneSetupSession
 
     @MainActor static var isSupported: Bool {
         DDDevicePickerViewController.isSupported(.applicationService(name: SetupChannel.serviceName), using: .applicationService)
@@ -276,7 +266,7 @@ struct PhoneSetupView: View {
 
     var body: some View {
         VStack(spacing: 40) {
-            switch step {
+            switch session.step {
             case .choose:
                 Image(systemName: "iphone.radiowaves.left.and.right").font(.system(size: 120))
                 Text("Set Up with iPhone").font(.title2.bold())
@@ -285,7 +275,7 @@ struct PhoneSetupView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: 900)
                 DevicePicker(.applicationService(name: SetupChannel.serviceName)) { endpoint in
-                    connect(to: endpoint)
+                    session.connect(to: endpoint, deviceName: UIDevice.current.name)
                 } label: {
                     Text("Choose iPhone")
                 } fallback: {
@@ -300,63 +290,29 @@ struct PhoneSetupView: View {
                     .frame(maxWidth: 900)
             case .connecting:
                 ProgressView("Connecting to your iPhone…")
+                Button("Cancel") { session.reset() }
             case .waiting:
                 ProgressView()
                 Text("Continue on your iPhone").font(.title2.bold())
                 Text("Choose or add a tunnel in Warren there. It appears here when you send it.").foregroundStyle(.secondary)
-                Button("Cancel") { reset() }
+                Button("Cancel") { session.reset() }
             case .added(let id):
-                TunnelAddedView(tunnelID: id, close: close)
+                TunnelAddedView(tunnelID: id) {
+                    session.reset()
+                    close()
+                }
             case .failed(let message):
                 Image(systemName: "exclamationmark.triangle").font(.system(size: 90))
                 Text(message).multilineTextAlignment(.center).frame(maxWidth: 900)
-                Button("Try Again") { reset() }
+                Button("Try Again") { session.reset() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onDisappear { if step != .choose { session?.cancel() } }
-    }
-
-    private func reset() {
-        session?.cancel()
-        step = .choose
-    }
-
-    private func connect(to endpoint: NWEndpoint) {
-        session?.cancel()
-        step = .connecting
-        session = Task {
-            let channel = SetupChannel(NWConnection(to: endpoint, using: .applicationService))
-            do {
-                try await withTaskCancellationHandler {
-                    try await run(channel)
-                } onCancel: {
-                    Task { @MainActor in channel.close() }
-                }
-            } catch {
-                channel.close()
-                if !Task.isCancelled { step = .failed(error.localizedDescription) }
-            }
+        // Leaving this screen keeps the connection, so a tunnel that's on its way still arrives.
+        .onAppear {
+            if case .added = session.step { session.reset() }
+            UIApplication.shared.isIdleTimerDisabled = true
         }
-    }
-
-    private func run(_ channel: SetupChannel) async throws {
-        try await channel.open()
-        try await channel.send(.hello(deviceName: UIDevice.current.name))
-        step = .waiting
-        while true {
-            guard case .tunnel(let id, let name, let config) = try await channel.receive() else {
-                throw SetupChannel.ChannelError.invalidMessage
-            }
-            do {
-                let savedID = try await store.add(id: id ?? UUID(), name: name, wgQuickConfig: config)
-                try? await channel.send(.result(ok: true, message: "\(name) is on your Apple TV."))
-                step = .added(savedID)
-                return // The iPhone closes the connection once it has the answer.
-            } catch {
-                // For example a duplicate name: the iPhone shows why, and can try again.
-                try await channel.send(.result(ok: false, message: error.localizedDescription))
-            }
-        }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 }

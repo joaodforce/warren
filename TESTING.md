@@ -80,3 +80,5 @@ xcrun devicectl device process launch --device <device-id> --terminate-existing 
 The first time, the device asks to allow VPN configurations, and someone has to approve that on the device. The other actions are `status`, `disconnect` and `delete`.
 
 To open one of the TV's setup screens at launch, set `DEVICECTL_CHILD_WARREN_TEST_SCREEN` to `menu`, `web`, `iPhone` or `manual`. With `web`, the console also prints the page's address and code. Finding an iPhone from the TV doesn't work in the Simulator.
+
+`DEVICECTL_CHILD_WARREN_TEST_PEER=<host>:<port>` makes the TV connect to a program on the Mac over plain TCP, as if it were an iPhone picked in **Set Up with iPhone**. `Shared/App/Setup/SetupChannel.swift` describes the messages.

@@ -12,6 +12,8 @@ enum SetupMessage: Codable {
     case tunnel(id: UUID?, name: String, config: String)
     /// TV to iPhone: how saving went.
     case result(ok: Bool, message: String)
+    /// TV to iPhone, every few seconds: keeps the connection from going idle, and shows early if it's gone.
+    case ping
 }
 
 /// Sends and receives `SetupMessage`s over the encrypted connection the system makes

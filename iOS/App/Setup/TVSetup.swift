@@ -7,13 +7,13 @@ import SwiftUI
 /// Listens for Warren on an Apple TV that picked this iPhone, and sends it a tunnel.
 @MainActor
 final class TVSetupReceiver: ObservableObject {
-    struct Session: Identifiable {
-        let id = UUID()
-        let deviceName: String
-        fileprivate let channel: SetupChannel
+    @Published var session: TVSetupSession? {
+        didSet {
+            if oldValue !== session { oldValue?.close() }
+            // A locked iPhone suspends the app, which drops the connection.
+            UIApplication.shared.isIdleTimerDisabled = session != nil
+        }
     }
-
-    @Published var session: Session?
 
     private let log = Logger(subsystem: "dev.joaodforce.warren", category: "tv-setup")
     private var listener: NWListener?
@@ -51,8 +51,11 @@ final class TVSetupReceiver: ObservableObject {
             guard case .hello(let deviceName) = try await channel.receive() else {
                 throw SetupChannel.ChannelError.invalidMessage
             }
-            end()
-            session = Session(deviceName: deviceName, channel: channel)
+            if let session {
+                session.attach(channel, deviceName: deviceName)
+            } else {
+                session = TVSetupSession(deviceName: deviceName, channel: channel)
+            }
         } catch {
             log.error("An Apple TV couldn't connect: \(error.localizedDescription, privacy: .public)")
             channel.close()
@@ -60,29 +63,13 @@ final class TVSetupReceiver: ObservableObject {
     }
 
     func end() {
-        session?.channel.close()
         session = nil
     }
 }
 
-extension TVSetupReceiver.Session {
-    /// Sends a tunnel and waits until the TV has saved it. Returns the TV's confirmation.
-    @MainActor
-    func send(id: UUID?, name: String, config: String) async throws -> String {
-        try await channel.send(.tunnel(id: id, name: name, config: config))
-        guard case .result(let ok, let message) = try await channel.receive() else {
-            throw SetupChannel.ChannelError.invalidMessage
-        }
-        guard ok else { throw TVError(errorDescription: message) }
-        return message
-    }
-
-    struct TVError: LocalizedError { let errorDescription: String? }
-}
-
 /// The sheet that appears when an Apple TV connects.
 struct TVSetupView: View {
-    let session: TVSetupReceiver.Session
+    @ObservedObject var session: TVSetupSession
     let close: () -> Void
 
     @EnvironmentObject private var store: TunnelStore
@@ -116,7 +103,7 @@ struct TVSetupView: View {
         }
         .interactiveDismissDisabled(isSending)
         .sheet(item: $addMode) { source in
-            AddTunnelView(source: source, destination: session.deviceName) { name, config in
+            AddTunnelView(source: source, destination: session.deviceName, notice: session.isConnected || confirmation != nil ? nil : TVSetupSession.lostConnection) { name, config in
                 confirmation = try await session.send(id: nil, name: name, config: config)
             }
         }
@@ -124,6 +111,9 @@ struct TVSetupView: View {
 
     private var choices: some View {
         List {
+            if !session.isConnected {
+                Label(TVSetupSession.lostConnection, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
+            }
             Section("Add a New Tunnel") {
                 Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
                 Button { addMode = .file } label: { Label("Import .conf File", systemImage: "doc") }
