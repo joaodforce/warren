@@ -48,7 +48,7 @@ Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joa
 
 Tunnels sync through the CloudKit container `iCloud.dev.joaodforce.warren`, in the user's private database, using CKSyncEngine. Each tunnel is a `Tunnel` record in the `Tunnels` zone, and its config is stored in `encryptedValues`. A tunnel added on the iPhone shows up on the Apple TV, and deleting it removes it everywhere.
 
-**Status: early.** A tunnel added on an Apple TV has synced to an iPhone. Syncing from the iPhone to the TV, edits and deletes haven't been tested on devices yet.
+**Status: early.** On real devices, a tunnel added on an Apple TV has synced to an iPhone, and deleting it on the iPhone removed it from the TV. Adding on the iPhone and edits haven't been tested on devices yet.
 
 ### Simulators
 
