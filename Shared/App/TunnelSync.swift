@@ -9,8 +9,8 @@ import os
 /// record name is the tunnel's Warren ID, and the wg-quick config is stored in
 /// `encryptedValues`, so it is end-to-end encrypted when the account allows.
 ///
-/// Status: on real devices, adding on an Apple TV has synced to an iPhone, and
-/// deleting on the iPhone to the TV. Adding on the iPhone and edits are untested.
+/// Status: on real devices, adds have synced both ways between an iPhone and an
+/// Apple TV, and a delete from iPhone to TV. Offline changes and conflicts are untested.
 final class TunnelSync: CKSyncEngineDelegate, @unchecked Sendable {
     static let zoneID = CKRecordZone.ID(zoneName: "Tunnels")
     static let recordType = "Tunnel"
