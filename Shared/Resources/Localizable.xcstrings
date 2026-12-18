@@ -1,6 +1,38 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "No answer from the server": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor não responde"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor no responde"
+          }
+        }
+      }
+    },
+    "Check the server address, port and keys, and your internet connection.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira o endereço, a porta e as chaves do servidor, e sua conexão com a internet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la dirección, el puerto y las claves del servidor, y tu conexión a internet."
+          }
+        }
+      }
+    },
     "%@ Finish on the TV.": {
       "localizations": {
         "pt-BR": {

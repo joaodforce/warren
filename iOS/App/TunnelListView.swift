@@ -130,13 +130,16 @@ struct TunnelListView: View {
 
     private var header: some View {
         HStack(spacing: 16) {
-            StatusOrb(status: activeTunnel?.status ?? .disconnected, size: 56)
-                .shadow(color: activeTunnel?.status == .connected ? Theme.glow.opacity(0.6) : .clear, radius: 16)
+            StatusOrb(status: activeTunnel?.status ?? .disconnected, isUnanswered: activeTunnel?.isUnanswered ?? false, size: 56)
+                .shadow(color: activeTunnel?.isConnected == true ? Theme.glow.opacity(0.6) : .clear, radius: 16)
             VStack(alignment: .leading, spacing: 2) {
-                Text(activeTunnel?.status.label ?? NEVPNStatus.disconnected.label)
+                Text(activeTunnel?.statusLabel ?? NEVPNStatus.disconnected.label)
                     .font(.title3.bold())
                 if let activeTunnel {
                     Text(verbatim: activeTunnel.name).foregroundStyle(.secondary)
+                    if let hint = activeTunnel.statusHint {
+                        Text(hint).font(.footnote).foregroundStyle(.secondary)
+                    }
                 } else {
                     Text("Turn on a tunnel to connect.").foregroundStyle(.secondary)
                 }

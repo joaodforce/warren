@@ -51,16 +51,20 @@ struct MenuBarPanel: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            StatusOrb(status: activeTunnel?.status ?? .disconnected, size: 44)
-                .shadow(color: activeTunnel?.status == .connected ? Theme.glow.opacity(0.6) : .clear, radius: 10)
+            StatusOrb(status: activeTunnel?.status ?? .disconnected, isUnanswered: activeTunnel?.isUnanswered ?? false, size: 44)
+                .shadow(color: activeTunnel?.isConnected == true ? Theme.glow.opacity(0.6) : .clear, radius: 10)
             VStack(alignment: .leading, spacing: 2) {
-                Text((activeTunnel?.status ?? .disconnected).label).font(.headline)
+                Text(activeTunnel?.statusLabel ?? NEVPNStatus.disconnected.label).font(.headline)
                 if let activeTunnel {
                     Text(verbatim: activeTunnel.name)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                    if activeTunnel.status == .connected { ConnectionStats(tunnel: activeTunnel) }
+                    if let hint = activeTunnel.statusHint {
+                        Text(hint).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    } else if activeTunnel.status == .connected {
+                        ConnectionStats(tunnel: activeTunnel)
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -85,7 +89,7 @@ struct MenuBarPanel: View {
 /// How long the tunnel has been connected, and how much it has moved. Only runs while the panel is open.
 private struct ConnectionStats: View {
     let tunnel: Tunnel
-    @State private var traffic: (received: Int64, sent: Int64)?
+    @State private var traffic: TunnelStats?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -105,7 +109,7 @@ private struct ConnectionStats: View {
         .task(id: tunnel.id) {
             traffic = nil
             while !Task.isCancelled {
-                traffic = await tunnel.traffic()
+                traffic = await tunnel.stats()
                 try? await Task.sleep(for: .seconds(2))
             }
         }
@@ -130,10 +134,8 @@ private struct PanelRow: View {
             set: { _ in Task { await store.toggle(tunnel) } }
         )) {
             HStack(spacing: 10) {
-                Circle()
-                    .fill(tunnel.status == .connected ? Theme.glow : (tunnel.status.isActive ? Color.orange : Color.secondary.opacity(0.4)))
-                    .frame(width: 8, height: 8)
-                    .shadow(color: tunnel.status == .connected ? Theme.glow : .clear, radius: 4)
+                StatusDot(tunnel: tunnel, offOpacity: 0.4)
+                    .shadow(color: tunnel.isConnected ? Theme.glow : .clear, radius: 4)
                     .modifier(Pulse(isOn: tunnel.status.isActive && tunnel.status != .connected))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: tunnel.name)
@@ -159,7 +161,7 @@ private struct PanelRow: View {
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Theme.glow.opacity(tunnel.status == .connected ? 0.5 : (isHovered ? 0.25 : 0)))
+                .strokeBorder(Theme.glow.opacity(tunnel.isConnected ? 0.5 : (isHovered ? 0.25 : 0)))
         }
         .onHover { isHovered = $0 }
         .animation(.easeOut(duration: 0.15), value: isHovered)

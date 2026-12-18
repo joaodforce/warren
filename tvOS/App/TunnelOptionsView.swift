@@ -20,7 +20,7 @@ struct TunnelOptionsView: View {
                     Section {
                         Button(tunnel.status.isActive ? "Disconnect" : "Connect") { Task { await store.toggle(tunnel) } }
                     } footer: {
-                        Text(verbatim: "\(tunnel.status.label) · \(tunnel.server)")
+                        Text(verbatim: "\(tunnel.statusLabel) · \(tunnel.server)" + (tunnel.statusHint.map { "\n\($0)" } ?? ""))
                     }
                     Section {
                         Toggle("Sync with iCloud", isOn: Binding(

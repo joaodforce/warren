@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import Foundation
+import Network
 import NetworkExtension
 import os
 import WireGuardKit
@@ -18,9 +19,25 @@ struct Tunnel: Identifiable {
     /// False for a tunnel that stays on this device.
     var isSynced: Bool { tunnelProtocol?.isSynced ?? true }
 
-    /// Bytes received and sent since the tunnel connected, from its extension.
+    /// True when the tunnel is on, but nothing comes back from the server. Set by the store.
+    var isUnanswered = false
+    /// On, and as far as Warren can tell, working.
+    var isConnected: Bool { status == .connected && !isUnanswered }
+    var statusLabel: String {
+        status == .connected && isUnanswered ? String(localized: "No answer from the server") : status.label
+    }
+    /// What to do about `statusLabel`, if anything.
+    var statusHint: String? {
+        status == .connected && isUnanswered ? String(localized: "Check the server address, port and keys, and your internet connection.") : nil
+    }
+
+    init(manager: NETunnelProviderManager) {
+        self.manager = manager
+    }
+
+    /// WireGuard's counters since the tunnel connected, from its extension.
     @MainActor
-    func traffic() async -> (received: Int64, sent: Int64)? {
+    func stats() async -> TunnelStats? {
         guard status == .connected, let session = manager.connection as? NETunnelProviderSession else { return nil }
         let data: Data? = await withCheckedContinuation { continuation in
             do {
@@ -29,15 +46,7 @@ struct Tunnel: Identifiable {
                 continuation.resume(returning: nil)
             }
         }
-        guard let data else { return nil }
-        var received: Int64 = 0, sent: Int64 = 0
-        for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
-            let parts = line.split(separator: "=", maxSplits: 1)
-            guard parts.count == 2, let value = Int64(parts[1]) else { continue }
-            if parts[0] == "rx_bytes" { received += value }
-            if parts[0] == "tx_bytes" { sent += value }
-        }
-        return (received, sent)
+        return data.map { TunnelStats(runtimeConfiguration: String(decoding: $0, as: UTF8.self)) }
     }
 
     private var tunnelProtocol: NETunnelProviderProtocol? { manager.protocolConfiguration as? NETunnelProviderProtocol }
@@ -62,6 +71,9 @@ final class TunnelStore: ObservableObject {
     private var reloadTask: Task<Void, Never>?
     /// Tunnels whose sync setting is changing right now. A deletion from iCloud must not remove them.
     private var changingSyncIDs: Set<UUID> = []
+    /// Watches each connected tunnel for a server that doesn't answer.
+    private var answerWatches: [UUID: (since: Date?, watch: AnswerWatch)] = [:]
+    private var watchTask: Task<Void, Never>?
 
     init(enableSync: Bool = true) {
         statusObserver = NotificationCenter.default.addObserver(
@@ -72,6 +84,12 @@ final class TunnelStore: ObservableObject {
         if enableSync {
             sync = TunnelSync(store: self)
         }
+        watchTask = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.checkAnswers()
+                try? await Task.sleep(for: .seconds(3))
+            }
+        }
         Task {
             await reload()
             sync?.uploadAllIfFirstRun(ids: tunnels.map(\.id))
@@ -79,7 +97,47 @@ final class TunnelStore: ObservableObject {
     }
 
     deinit {
+        watchTask?.cancel()
         if let statusObserver { NotificationCenter.default.removeObserver(statusObserver) }
+    }
+
+    private func checkAnswers() async {
+        // More than one can be connected on the Mac.
+        let connected = tunnels.filter { $0.status == .connected }
+        answerWatches = answerWatches.filter { id, _ in connected.contains { $0.id == id } }
+        var unanswered: Set<UUID> = []
+        for tunnel in connected {
+            let since = tunnel.manager.connection.connectedDate
+            guard let stats = await tunnel.stats() else {
+                if tunnel.isUnanswered { unanswered.insert(tunnel.id) }
+                continue
+            }
+            if stats.lastHandshake == nil, stats.sent == 0 { probe(tunnel) }
+            var entry = answerWatches[tunnel.id] ?? (since, AnswerWatch())
+            if entry.since != since { entry = (since, AnswerWatch()) }
+            if entry.watch.update(stats, connectedSince: since) { unanswered.insert(tunnel.id) }
+            answerWatches[tunnel.id] = entry
+        }
+        for index in tunnels.indices where tunnels[index].isUnanswered != unanswered.contains(tunnels[index].id) {
+            tunnels[index].isUnanswered.toggle()
+        }
+    }
+
+    /// WireGuard only contacts the server when there's something to send. If nothing has used the
+    /// tunnel yet, this sends one tiny packet into it, so a wrong setup shows up right away.
+    private func probe(_ tunnel: Tunnel) {
+        guard let config = tunnel.wgQuickConfig,
+              let configuration = try? TunnelConfiguration(fromWgQuickConfig: config),
+              let range = configuration.peers.first?.allowedIPs.first(where: { $0.address is IPv4Address }) ?? configuration.peers.first?.allowedIPs.first,
+              range.networkPrefixLength > 0 else { return } // A full tunnel always has traffic.
+        var bytes = [UInt8](range.address.rawValue)
+        // The network's own address isn't a host, so use the first one after it.
+        if Int(range.networkPrefixLength) < bytes.count * 8 - 1, bytes[bytes.count - 1] < 255 { bytes[bytes.count - 1] += 1 }
+        let host: Network.NWEndpoint.Host
+        if let address = IPv4Address(Data(bytes)) { host = .ipv4(address) } else if let address = IPv6Address(Data(bytes)) { host = .ipv6(address) } else { return }
+        let connection = NWConnection(host: host, port: 9, using: .udp) // The "discard" port.
+        connection.start(queue: .global())
+        connection.send(content: Data([0]), completion: .contentProcessed { _ in connection.cancel() })
     }
 
     func setICloudStatus(_ status: String?) {
@@ -108,8 +166,13 @@ final class TunnelStore: ObservableObject {
             }
             managers = managers.filter { ($0.protocolConfiguration as? NETunnelProviderProtocol)?.warrenID != nil }
 
+            let unanswered = Set(tunnels.filter(\.isUnanswered).map(\.id))
             tunnels = managers
-                .map(Tunnel.init)
+                .map { manager in
+                    var tunnel = Tunnel(manager: manager)
+                    tunnel.isUnanswered = unanswered.contains(tunnel.id)
+                    return tunnel
+                }
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             TunnelKeychain.deleteAll(except: Set(tunnels.map(\.id)).union(savedIDs))
         } catch {

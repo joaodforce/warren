@@ -38,7 +38,7 @@ struct WarrenApp: App {
                 .environmentObject(store)
                 .environmentObject(commands)
         } label: {
-            Image(nsImage: store.tunnels.contains { $0.status == .connected } ? MenuBarIcon.on : MenuBarIcon.off)
+            Image(nsImage: store.tunnels.contains { $0.isConnected } ? MenuBarIcon.on : MenuBarIcon.off)
                 .accessibilityLabel(Text(verbatim: "Warren"))
         }
         .menuBarExtraStyle(.window)

@@ -77,7 +77,7 @@ export DEVICECTL_CHILD_WARREN_TEST_HTTP=10.13.13.1:8080
 xcrun devicectl device process launch --device <device-id> --terminate-existing --console dev.joaodforce.warren
 ```
 
-The first time, the device asks to allow VPN configurations, and someone has to approve that on the device. The other actions are `status`, `disconnect`, `delete`, `sync`, `unsync` and `rename` (with `WARREN_TEST_NEW_NAME`).
+The first time, the device asks to allow VPN configurations, and someone has to approve that on the device. The other actions are `status`, `disconnect`, `delete`, `sync`, `unsync`, `rename` (with `WARREN_TEST_NEW_NAME`) and `watch` (connects, then prints the status each second, for a server that doesn't answer). `WARREN_TEST_LOCAL=1` keeps an added tunnel off iCloud.
 
 To open one of the TV's setup screens at launch, set `DEVICECTL_CHILD_WARREN_TEST_SCREEN` to `menu`, `web`, `iPhone` or `manual`. With `web`, the console also prints the page's address and code. On both devices `about` and `detail` work too, and on the iPhone `add` and `welcome`. `WARREN_TEST_STYLE=light` shows the iPhone or Mac app in light mode. `WARREN_TEST_SETUP=1` opens the iPhone's Apple TV setup sheet above the current screen for 10 seconds, without a TV. `WARREN_TEST_IMPORT` adds a .conf file or QR code image the way a drop does: a name in the app's Documents folder on the iPhone, or a path the app can read on the Mac. To check a translation, add `-- dev.joaodforce.warren -AppleLanguages "(pt-BR)"` in place of the bundle ID. Finding an iPhone from the TV doesn't work in the Simulator.
 

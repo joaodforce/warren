@@ -115,12 +115,10 @@ private struct TunnelRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Circle()
-                .fill(tunnel.status == .connected ? Theme.glow : (tunnel.status.isActive ? Color.orange : Color.secondary.opacity(0.5)))
-                .frame(width: 8, height: 8)
+            StatusDot(tunnel: tunnel, offOpacity: 0.5)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: tunnel.name)
-                Text(tunnel.status.label).font(.caption).foregroundStyle(.secondary)
+                Text(tunnel.statusLabel).font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             if !tunnel.isSynced {
@@ -131,5 +129,27 @@ private struct TunnelRow: View {
             }
         }
         .padding(.vertical, 3)
+    }
+}
+
+/// Amber when connected, orange while connecting, and a warning sign if the server doesn't answer.
+struct StatusDot: View {
+    let tunnel: Tunnel
+    let offOpacity: Double
+
+    var body: some View {
+        Group {
+            if tunnel.status == .connected && tunnel.isUnanswered {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.orange)
+            } else {
+                Circle()
+                    .fill(tunnel.isConnected ? Theme.glow : (tunnel.status.isActive ? Color.orange : Color.secondary.opacity(offOpacity)))
+                    .frame(width: 8, height: 8)
+            }
+        }
+        .frame(width: 12)
+        .accessibilityHidden(true)
     }
 }

@@ -123,31 +123,48 @@ private struct TunnelRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 24) {
-                Circle()
-                    .fill(tunnel.status == .connected ? Color.green : (tunnel.status.isActive ? Color.orange : Color.gray))
-                    .frame(width: 20, height: 20)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 16) {
-                        Text(tunnel.name).font(.headline)
-                        if !tunnel.isSynced {
-                            Label("This device only", systemImage: "icloud.slash")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 24) {
+                    Circle()
+                        .fill(tunnel.isConnected ? Color.green : (tunnel.status.isActive ? Color.orange : Color.gray))
+                        .frame(width: 20, height: 20)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 16) {
+                            Text(tunnel.name).font(.headline)
+                            if !tunnel.isSynced {
+                                // The longer warning needs the room.
+                                if tunnel.statusHint == nil {
+                                    Label("This device only", systemImage: "icloud.slash")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                } else {
+                                    Image(systemName: "icloud.slash")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .accessibilityLabel("This device only")
+                                }
+                            }
+                        }
+                        if !tunnel.server.isEmpty {
+                            Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
                         }
                     }
-                    if !tunnel.server.isEmpty {
-                        Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
-                    }
+                    Spacer()
+                    Text(tunnel.statusLabel)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Image(systemName: tunnel.status.isActive ? "stop.circle" : "play.circle")
+                        .font(.title3)
                 }
-                Spacer()
-                Text(tunnel.status.label)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Image(systemName: tunnel.status.isActive ? "stop.circle" : "play.circle")
-                    .font(.title3)
+                if let hint = tunnel.statusHint {
+                    Text(hint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 44) // Lines up with the name.
+                }
             }
             .padding(.horizontal, 32)
+            .padding(.vertical, tunnel.statusHint == nil ? 0 : 16)
             .frame(maxWidth: .infinity, minHeight: 104)
         }
         .buttonStyle(.card)

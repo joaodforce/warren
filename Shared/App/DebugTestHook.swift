@@ -10,8 +10,9 @@ import NetworkExtension
 ///
 /// Environment variables:
 /// - `WARREN_TEST_CONFIG`: a wg-quick config, base64 encoded. Added if no tunnel has the name yet.
+/// - `WARREN_TEST_LOCAL`: set it to keep the added tunnel off iCloud.
 /// - `WARREN_TEST_NAME`: the tunnel's name. Defaults to "Warren Test".
-/// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete`, `status`, `sync`, `unsync`, `resync` (off and on, twice) or `rename`.
+/// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete`, `status`, `sync`, `unsync`, `resync` (off and on, twice), `rename` or `watch` (connects and reports the status each second).
 /// - `WARREN_TEST_NEW_NAME`: the new name, with `rename`.
 /// - `WARREN_TEST_HTTP`: `host:port` of a web server to fetch from, with `connect` (once connected) or `status`.
 @MainActor
@@ -28,7 +29,7 @@ enum DebugTestHook {
            let data = env["WARREN_TEST_CONFIG"].flatMap({ Data(base64Encoded: $0) }) {
             do {
                 report("adding \(name), the device may ask to allow VPN configurations")
-                try await store.add(name: name, wgQuickConfig: String(decoding: data, as: UTF8.self))
+                try await store.add(name: name, wgQuickConfig: String(decoding: data, as: UTF8.self), syncs: env["WARREN_TEST_LOCAL"] == nil)
                 report("added")
             } catch {
                 report("add failed: \(error.localizedDescription)")
@@ -48,16 +49,16 @@ enum DebugTestHook {
         case "connect":
             if !tunnel.status.isActive { await store.toggle(tunnel) }
             for _ in 0..<40 where tunnel.status != .connected { try? await Task.sleep(for: .milliseconds(500)) }
-            report("status=\(tunnel.status.label) error=\(store.lastError ?? "none")")
+            report("status=\(label(tunnel, store)) error=\(store.lastError ?? "none")")
             if let target = env["WARREN_TEST_HTTP"] { report("http: \(await fetch(target))") }
             await reportRuntime(tunnel)
         case "disconnect":
             if tunnel.status.isActive { await store.toggle(tunnel) }
             for _ in 0..<20 where tunnel.status != .disconnected { try? await Task.sleep(for: .milliseconds(500)) }
-            report("status=\(tunnel.status.label)")
+            report("status=\(label(tunnel, store))")
         case "sync", "unsync":
             await store.setSynced(tunnel, action == "sync")
-            report("synced=\(store.tunnels.first { $0.name == name }?.isSynced == true) status=\(tunnel.status.label) error=\(store.lastError ?? "none")")
+            report("synced=\(store.tunnels.first { $0.name == name }?.isSynced == true) status=\(label(tunnel, store)) error=\(store.lastError ?? "none")")
             try? await Task.sleep(for: .seconds(8)) // Time to reach iCloud before the app is closed.
         case "resync":
             // Turns sync off and on again, then waits for iCloud's answers.
@@ -68,21 +69,34 @@ enum DebugTestHook {
                     try? await Task.sleep(for: .seconds(3))
                 }
             }
-            report("still here: \(store.tunnels.contains { $0.name == name }) status=\(tunnel.status.label)")
+            report("still here: \(store.tunnels.contains { $0.name == name }) status=\(label(tunnel, store))")
         case "rename":
             await store.rename(tunnel, to: env["WARREN_TEST_NEW_NAME"] ?? name)
-            report("names=\(store.tunnels.map(\.name)) status=\(tunnel.status.label) error=\(store.lastError ?? "none")")
+            report("names=\(store.tunnels.map(\.name)) status=\(label(tunnel, store)) error=\(store.lastError ?? "none")")
             try? await Task.sleep(for: .seconds(8))
+        case "watch":
+            // Connects, then reports the status each second, to check for a server that doesn't answer.
+            if !tunnel.status.isActive { await store.toggle(tunnel) }
+            for second in 0..<(Int(env["WARREN_TEST_SECONDS"] ?? "") ?? 25) {
+                try? await Task.sleep(for: .seconds(1))
+                report("\(second + 1)s status=\(label(tunnel, store))")
+            }
+            await reportRuntime(tunnel)
         case "delete":
             await store.delete(tunnel)
             report("deleted, tunnels=\(store.tunnels.count)")
         default:
-            report("status=\(tunnel.status.label)")
+            report("status=\(label(tunnel, store))")
             if let target = env["WARREN_TEST_HTTP"] { report("http: \(await fetch(target))") }
             await reportRuntime(tunnel)
         }
         try? await Task.sleep(for: .seconds(2))
         report("done icloud=\(store.iCloudStatus ?? "unknown")")
+    }
+
+    /// The store's current label, because the tunnel passed around here is an older copy.
+    private static func label(_ tunnel: Tunnel, _ store: TunnelStore) -> String {
+        (store.tunnels.first { $0.id == tunnel.id } ?? tunnel).statusLabel
     }
 
     private static func report(_ message: String) {

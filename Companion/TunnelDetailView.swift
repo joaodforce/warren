@@ -16,7 +16,7 @@ struct TunnelDetailView: View {
     @State private var isRenaming = false
     @State private var newName = ""
     @State private var isSharing = false
-    @State private var traffic: (received: Int64, sent: Int64)?
+    @State private var traffic: TunnelStats?
 
     private var tunnel: Tunnel? { store.tunnels.first { $0.id == tunnelID } }
 
@@ -39,10 +39,13 @@ struct TunnelDetailView: View {
         Form {
             Section {
                 VStack(spacing: 8) {
-                    StatusOrb(status: tunnel.status, size: 92)
-                        .modifier(Glow(size: 92, isOn: tunnel.status == .connected))
+                    StatusOrb(status: tunnel.status, isUnanswered: tunnel.isUnanswered, size: 92)
+                        .modifier(Glow(size: 92, isOn: tunnel.isConnected))
                     VStack(spacing: 4) {
-                        Text(tunnel.status.label).font(.title2.bold())
+                        Text(tunnel.statusLabel).font(.title2.bold()).multilineTextAlignment(.center)
+                        if let hint = tunnel.statusHint {
+                            Text(hint).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        }
                         if tunnel.status == .connected, let since = tunnel.manager.connection.connectedDate {
                             Text(since, style: .timer)
                                 .font(.subheadline.monospacedDigit())
@@ -62,7 +65,7 @@ struct TunnelDetailView: View {
                     .task(id: tunnel.status) {
                         traffic = nil
                         while !Task.isCancelled, tunnel.status == .connected {
-                            traffic = await tunnel.traffic()
+                            traffic = await tunnel.stats()
                             try? await Task.sleep(for: .seconds(2))
                         }
                     }
@@ -230,15 +233,17 @@ private struct ShareTunnelView: View {
 /// The tunnel from the logo, lit up while connected.
 struct StatusOrb: View {
     let status: NEVPNStatus
+    var isUnanswered = false
     let size: CGFloat
 
     var body: some View {
-        let isOn = status == .connected
+        let isWarning = status == .connected && isUnanswered
+        let isOn = status == .connected && !isUnanswered
         ZStack {
             Circle().fill(isOn ? Theme.glow : Theme.card)
-            Image(systemName: isOn ? "lock.fill" : (status.isActive ? "ellipsis" : "lock.open.fill"))
+            Image(systemName: isWarning ? "exclamationmark.triangle.fill" : isOn ? "lock.fill" : (status.isActive ? "ellipsis" : "lock.open.fill"))
                 .font(.system(size: size * 0.38, weight: .semibold))
-                .foregroundStyle(isOn ? Theme.onGlow : Color.primary.opacity(0.75))
+                .foregroundStyle(isWarning ? Color.orange : isOn ? Theme.onGlow : Color.primary.opacity(0.75))
         }
         .frame(width: size, height: size)
         .animation(.easeInOut, value: status)
