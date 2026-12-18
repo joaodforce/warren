@@ -21,7 +21,7 @@ final class WebSetupServer: ObservableObject {
     @Published private(set) var code = SetupCode()
 
     /// Saves a tunnel the page sent. Throws an error to show on the page.
-    var onTunnel: ((_ name: String, _ config: String) async throws -> Void)?
+    var onTunnel: ((_ name: String, _ config: String, _ syncs: Bool) async throws -> Void)?
 
     private static let idleLimit: Duration = .seconds(10 * 60)
     private static let maximumRequestSize = 128 * 1024
@@ -197,7 +197,7 @@ final class WebSetupServer: ObservableObject {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await onTunnel(message.name, message.config)
+            try await onTunnel(message.name, message.config, message.syncs ?? true)
             return (true, "Done! The tunnel is on your Apple TV.")
         } catch {
             return (false, error.localizedDescription)

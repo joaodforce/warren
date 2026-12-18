@@ -105,7 +105,7 @@ struct TunnelAddedView: View {
                 .font(.system(size: 120))
                 .foregroundStyle(.green)
             Text("\(tunnel?.name ?? "Your tunnel") is ready").font(.title2.bold())
-            Text("It also syncs to your other devices through iCloud.").foregroundStyle(.secondary)
+            Text(tunnel?.isSynced == false ? "It stays on this Apple TV and doesn't sync with iCloud." : "It also syncs to your other devices through iCloud.").foregroundStyle(.secondary)
             HStack(spacing: 32) {
                 Button("Connect Now") {
                     if let tunnel, !tunnel.status.isActive { Task { await store.toggle(tunnel) } }
@@ -188,8 +188,8 @@ struct WebSetupView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             guard addedID == nil else { return }
-            server.onTunnel = { name, config in
-                let id = try await store.add(name: name, wgQuickConfig: config)
+            server.onTunnel = { name, config, syncs in
+                let id = try await store.add(name: name, wgQuickConfig: config, syncs: syncs)
                 // Let the page get its answer before the server closes.
                 Task {
                     try? await Task.sleep(for: .seconds(1.5))

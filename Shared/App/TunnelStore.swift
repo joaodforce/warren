@@ -15,6 +15,8 @@ struct Tunnel: Identifiable {
     var server: String { manager.protocolConfiguration?.serverAddress ?? "" }
     var status: NEVPNStatus { manager.connection.status }
     var wgQuickConfig: String? { tunnelProtocol?.wgQuickConfig }
+    /// False for a tunnel that stays on this device.
+    var isSynced: Bool { tunnelProtocol?.isSynced ?? true }
 
     private var tunnelProtocol: NETunnelProviderProtocol? { manager.protocolConfiguration as? NETunnelProviderProtocol }
 }
@@ -126,12 +128,13 @@ final class TunnelStore: ObservableObject {
 
     // MARK: - Local changes
 
-    /// Parses a wg-quick config and saves it as a new VPN profile, then queues it for iCloud.
+    /// Parses a wg-quick config and saves it as a new VPN profile, then queues it for iCloud
+    /// unless `syncs` is false.
     ///
     /// Pass an `id` for a tunnel that already exists on another device, so both copies
     /// share one iCloud record. Returns the tunnel's ID.
     @discardableResult
-    func add(id: UUID = UUID(), name: String, wgQuickConfig rawConfig: String) async throws -> UUID {
+    func add(id: UUID = UUID(), name: String, wgQuickConfig rawConfig: String, syncs: Bool = true) async throws -> UUID {
         if tunnels.contains(where: { $0.id == id }) { return id }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { throw AddTunnelError.missingName }
@@ -145,9 +148,9 @@ final class TunnelStore: ObservableObject {
             throw AddTunnelError.invalidConfig(String(describing: error))
         }
 
-        try await saveProfile(manager: NETunnelProviderManager(), id: id, name: trimmedName, config: config, tunnelConfiguration: tunnelConfiguration, enable: true)
+        try await saveProfile(manager: NETunnelProviderManager(), id: id, name: trimmedName, config: config, tunnelConfiguration: tunnelConfiguration, enable: true, syncs: syncs)
         await reload()
-        sync?.tunnelSaved(id)
+        if syncs { sync?.tunnelSaved(id) }
         return id
     }
 
@@ -174,28 +177,52 @@ final class TunnelStore: ObservableObject {
     }
 
     func delete(_ tunnel: Tunnel) async {
+        let isSynced = tunnel.isSynced
         do {
             tunnel.manager.connection.stopVPNTunnel()
             try await tunnel.manager.removeFromPreferences()
             TunnelKeychain.delete(tunnel.id)
-            sync?.tunnelDeleted(tunnel.id)
+            if isSynced { sync?.tunnelDeleted(tunnel.id) }
         } catch {
             lastError = "Couldn't delete \(tunnel.name): \(error.localizedDescription)"
         }
         await reload()
     }
 
+    /// Starts syncing a tunnel, or keeps it on this device only. Turning sync off deletes
+    /// the iCloud copy, which removes the tunnel from the other devices.
+    func setSynced(_ tunnel: Tunnel, _ syncs: Bool) async {
+        guard tunnel.isSynced != syncs,
+              let proto = tunnel.manager.protocolConfiguration as? NETunnelProviderProtocol else { return }
+        let previous = proto.providerConfiguration
+        do {
+            proto.providerConfiguration?[NETunnelProviderProtocol.localOnlyKey] = syncs ? nil : true
+            tunnel.manager.protocolConfiguration = proto
+            try await tunnel.manager.saveToPreferences()
+        } catch {
+            proto.providerConfiguration = previous
+            tunnel.manager.protocolConfiguration = proto
+            lastError = "Couldn't change iCloud sync for \(tunnel.name): \(error.localizedDescription)"
+            await reload()
+            return
+        }
+        await reload()
+        if syncs { sync?.tunnelSaved(tunnel.id) } else { sync?.tunnelDeleted(tunnel.id) }
+    }
+
     // MARK: - Changes from iCloud
 
-    /// What iCloud needs to save a tunnel's record.
+    /// What iCloud needs to save a tunnel's record. Nil for tunnels that don't sync, so
+    /// they can't be uploaded by any route.
     func snapshot(of id: UUID) -> (name: String, wgQuickConfig: String)? {
-        guard let tunnel = tunnels.first(where: { $0.id == id }), let config = tunnel.wgQuickConfig else { return nil }
+        guard let tunnel = tunnels.first(where: { $0.id == id }), tunnel.isSynced, let config = tunnel.wgQuickConfig else { return nil }
         return (tunnel.name, config)
     }
 
     /// Creates or updates the local VPN profile for a tunnel that changed in iCloud.
     func applyRemote(id: UUID, name: String, wgQuickConfig config: String) async {
         let existing = tunnels.first(where: { $0.id == id })
+        if let existing, !existing.isSynced { return }
         if let existing, existing.name == name, existing.wgQuickConfig == config { return }
 
         guard let tunnelConfiguration = try? TunnelConfiguration(fromWgQuickConfig: config, called: name) else {
@@ -210,7 +237,7 @@ final class TunnelStore: ObservableObject {
         }
         do {
             // A profile from iCloud is not switched on, so it doesn't replace the active VPN.
-            try await saveProfile(manager: existing?.manager ?? NETunnelProviderManager(), id: id, name: uniqueName, config: config, tunnelConfiguration: tunnelConfiguration, enable: existing?.manager.isEnabled ?? false)
+            try await saveProfile(manager: existing?.manager ?? NETunnelProviderManager(), id: id, name: uniqueName, config: config, tunnelConfiguration: tunnelConfiguration, enable: existing?.manager.isEnabled ?? false, syncs: true)
         } catch {
             lastError = "Couldn't save \(name) from iCloud: \(error.localizedDescription)"
         }
@@ -219,19 +246,19 @@ final class TunnelStore: ObservableObject {
 
     /// Removes the local VPN profile of a tunnel that was deleted in iCloud.
     func applyRemoteDeletion(id: UUID) async {
-        guard let tunnel = tunnels.first(where: { $0.id == id }) else { return }
+        guard let tunnel = tunnels.first(where: { $0.id == id }), tunnel.isSynced else { return }
         tunnel.manager.connection.stopVPNTunnel()
         try? await tunnel.manager.removeFromPreferences()
         await reload()
     }
 
-    private func saveProfile(manager: NETunnelProviderManager, id: UUID, name: String, config: String, tunnelConfiguration: TunnelConfiguration, enable: Bool) async throws {
+    private func saveProfile(manager: NETunnelProviderManager, id: UUID, name: String, config: String, tunnelConfiguration: TunnelConfiguration, enable: Bool, syncs: Bool) async throws {
         savedIDs.insert(id)
         let previousConfig = TunnelKeychain.config(for: id)
         try TunnelKeychain.save(config, for: id)
 
         manager.localizedDescription = name
-        manager.protocolConfiguration = NETunnelProviderProtocol(tunnelConfiguration: tunnelConfiguration, warrenID: id)
+        manager.protocolConfiguration = NETunnelProviderProtocol(tunnelConfiguration: tunnelConfiguration, warrenID: id, isSynced: syncs)
         manager.isEnabled = enable
         do {
             try await manager.saveToPreferences()

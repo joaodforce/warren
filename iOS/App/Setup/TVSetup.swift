@@ -103,8 +103,8 @@ struct TVSetupView: View {
         }
         .interactiveDismissDisabled(isSending)
         .sheet(item: $addMode) { source in
-            AddTunnelView(source: source, destination: session.deviceName, notice: session.isConnected || confirmation != nil ? nil : TVSetupSession.lostConnection) { name, config in
-                confirmation = try await session.send(id: nil, name: name, config: config)
+            AddTunnelView(source: source, destination: session.deviceName, notice: session.isConnected || confirmation != nil ? nil : TVSetupSession.lostConnection) { name, config, syncs in
+                confirmation = try await session.send(id: nil, name: name, config: config, syncs: syncs)
             }
         }
     }
@@ -154,7 +154,8 @@ struct TVSetupView: View {
         isSending = true
         defer { isSending = false }
         do {
-            confirmation = try await session.send(id: tunnel.id, name: tunnel.name, config: config)
+            // The ID links copies in iCloud, so a tunnel that doesn't sync goes without it.
+            confirmation = try await session.send(id: tunnel.isSynced ? tunnel.id : nil, name: tunnel.name, config: config, syncs: tunnel.isSynced)
         } catch {
             self.error = error.localizedDescription
         }

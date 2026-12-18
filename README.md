@@ -62,6 +62,8 @@ The web page is plain http, because browsers don't trust a certificate made by a
 
 Tunnels sync through the CloudKit container `iCloud.dev.joaodforce.warren`, in the user's private database, using CKSyncEngine. Each tunnel is a `Tunnel` record in the `Tunnels` zone, and its config is stored in `encryptedValues`. A tunnel added on the iPhone shows up on the Apple TV, and deleting it removes it everywhere.
 
+Every way of adding a tunnel has a **Sync with iCloud** switch, on by default. With it off, the tunnel stays on that device and is never uploaded. You can change it later by pressing and holding the tunnel. Turning it off removes the tunnel from iCloud and your other devices.
+
 **Status: early.** On real devices, adding a tunnel has synced both ways between an iPhone and an Apple TV, and deleting it on either one removed it from the other. Offline changes and conflicts haven't been tested yet.
 
 ### Simulators

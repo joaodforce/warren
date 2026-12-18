@@ -19,6 +19,8 @@ input, textarea { width: 100%; padding: 12px 14px; border: 1px solid #35546C; bo
 textarea { min-height: 210px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
 #code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; text-transform: uppercase; }
 :focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 12px; font-weight: 400; margin-top: 20px; }
+.check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--hill); }
 .hint { font-size: 14px; margin-top: 6px; }
 button { width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer; }
 #pick { background: var(--card); color: var(--text); }
@@ -46,6 +48,7 @@ button:disabled { opacity: .5; cursor: default; }
 <textarea id="config" required spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="[Interface]&#10;PrivateKey = …&#10;&#10;[Peer]&#10;…"></textarea>
 <button type="button" id="pick">Choose a .conf File</button>
 <input type="file" id="file" accept=".conf,.txt,text/plain" hidden>
+<label class="check"><input type="checkbox" id="syncs" checked> Sync with iCloud, so it appears in Warren on your other devices</label>
 <button type="submit" id="send">Send to Apple TV</button>
 <p class="hint">The config is encrypted with the code before it leaves this page.</p>
 <div id="status" role="status" hidden></div>
@@ -197,7 +200,7 @@ var WarrenCrypto = (function () {
     show("Sending… If the TV asks to allow VPN configurations, choose Allow.");
     setTimeout(function () {
       var nonce = crypto.getRandomValues(new Uint8Array(12));
-      var sealed = WarrenCrypto.encrypt($("code").value, nonce, { name: $("name").value, config: $("config").value });
+      var sealed = WarrenCrypto.encrypt($("code").value, nonce, { name: $("name").value, config: $("config").value, syncs: $("syncs").checked });
       fetch("/tunnel", { method: "POST", body: WarrenCrypto.base64(sealed) })
         .then(function (response) { return response.json(); })
         .then(function (reply) {

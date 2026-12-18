@@ -46,7 +46,7 @@ final class TVSetupSession: ObservableObject, Identifiable {
     }
 
     /// Sends a tunnel and waits until the TV has saved it. Returns the TV's confirmation.
-    func send(id: UUID?, name: String, config: String) async throws -> String {
+    func send(id: UUID?, name: String, config: String, syncs: Bool) async throws -> String {
         guard isConnected, let channel, answer == nil else {
             throw TVError(errorDescription: Self.lostConnection)
         }
@@ -55,7 +55,7 @@ final class TVSetupSession: ObservableObject, Identifiable {
             answer = continuation
             Task {
                 do {
-                    try await channel.send(.tunnel(id: id, name: name, config: config))
+                    try await channel.send(.tunnel(id: id, name: name, config: config, syncs: syncs))
                 } catch {
                     connectionEnded(channel, error)
                 }

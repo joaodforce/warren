@@ -25,13 +25,14 @@ struct AddTunnelView: View {
     var destination: String?
     /// A warning to show above the form.
     var notice: String?
-    var send: ((_ name: String, _ config: String) async throws -> Void)?
+    var send: ((_ name: String, _ config: String, _ syncs: Bool) async throws -> Void)?
 
     @EnvironmentObject private var store: TunnelStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
     @State private var config = ""
+    @State private var syncs = true
     @State private var isScanning = false
     @State private var isImportingFile = false
     @State private var error: String?
@@ -114,7 +115,16 @@ struct AddTunnelView: View {
                 if let destination {
                     Text("The [Interface] and [Peer] sections of a .conf file. It goes straight to \(destination).")
                 } else {
-                    Text("The [Interface] and [Peer] sections of a .conf file. Saved tunnels sync to your Apple TV through iCloud.")
+                    Text("The [Interface] and [Peer] sections of a .conf file.")
+                }
+            }
+            Section {
+                Toggle("Sync with iCloud", isOn: $syncs)
+            } footer: {
+                if syncs {
+                    Text("It appears in Warren on all your devices, including your Apple TV.")
+                } else {
+                    Text("It stays on \(destination ?? "this \(UIDevice.current.model)").")
                 }
             }
             if let error {
@@ -152,9 +162,9 @@ struct AddTunnelView: View {
         defer { isSaving = false }
         do {
             if let send {
-                try await send(name, config)
+                try await send(name, config, syncs)
             } else {
-                try await store.add(name: name, wgQuickConfig: config)
+                try await store.add(name: name, wgQuickConfig: config, syncs: syncs)
             }
             dismiss()
         } catch {

@@ -10,6 +10,7 @@ struct AddTunnelView: View {
 
     @State private var name = ""
     @State private var config = ""
+    @State private var syncs = true
     @State private var error: String?
     @State private var isSaving = false
     @State private var addedID: UUID?
@@ -30,6 +31,11 @@ struct AddTunnelView: View {
                         .font(.system(.caption, design: .monospaced))
                 } footer: {
                     Text("Paste the [Interface] and [Peer] sections of a .conf file. Your iPhone's keyboard works here: open Control Center and use the Apple TV Remote, or answer the keyboard notification.")
+                }
+                Section {
+                    Toggle("Sync with iCloud", isOn: $syncs)
+                } footer: {
+                    Text(syncs ? "It also appears in Warren on your other devices." : "It stays on this Apple TV.")
                 }
                 if let error {
                     Section {
@@ -52,7 +58,7 @@ struct AddTunnelView: View {
         isSaving = true
         defer { isSaving = false }
         do {
-            addedID = try await store.add(name: name, wgQuickConfig: config)
+            addedID = try await store.add(name: name, wgQuickConfig: config, syncs: syncs)
         } catch {
             self.error = error.localizedDescription
         }

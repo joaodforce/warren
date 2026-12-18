@@ -21,7 +21,7 @@ final class PhoneSetupSession: ObservableObject {
     @Published private(set) var step: Step = .choose
 
     /// Saves a tunnel from the iPhone and returns its ID. Throws an error to show on the iPhone.
-    var save: ((_ id: UUID?, _ name: String, _ config: String) async throws -> UUID)?
+    var save: ((_ id: UUID?, _ name: String, _ config: String, _ syncs: Bool) async throws -> UUID)?
 
     private let log = Logger(subsystem: "dev.joaodforce.warren", category: "phone-setup")
     private var channel: SetupChannel?
@@ -64,13 +64,13 @@ final class PhoneSetupSession: ObservableObject {
                 }
             }
             while true {
-                guard case .tunnel(let id, let name, let config) = try await channel.receive() else {
+                guard case .tunnel(let id, let name, let config, let syncs) = try await channel.receive() else {
                     throw SetupChannel.ChannelError.invalidMessage
                 }
                 note("received a tunnel")
                 guard let save else { throw SetupChannel.ChannelError.closed }
                 do {
-                    let savedID = try await save(id, name, config)
+                    let savedID = try await save(id, name, config, syncs ?? true)
                     note("saved the tunnel")
                     try? await channel.send(.result(ok: true, message: "\(name) is on your Apple TV."))
                     guard self.channel === channel else { return }

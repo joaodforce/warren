@@ -33,6 +33,7 @@ struct SetupCode {
     struct Message: Decodable {
         let name: String
         let config: String
+        let syncs: Bool?
     }
 
     func open(_ sealed: Data) throws -> Message {

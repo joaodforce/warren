@@ -8,8 +8,8 @@ enum SetupMessage: Codable {
     /// TV to iPhone: the connection is up.
     case hello(deviceName: String)
     /// iPhone to TV: save this tunnel. `id` is set when the iPhone already has it, so
-    /// the copies stay one tunnel in iCloud.
-    case tunnel(id: UUID?, name: String, config: String)
+    /// the copies stay one tunnel in iCloud. `syncs` is false if it should stay on the TV.
+    case tunnel(id: UUID?, name: String, config: String, syncs: Bool?)
     /// TV to iPhone: how saving went.
     case result(ok: Bool, message: String)
     /// TV to iPhone, every few seconds: keeps the connection from going idle, and shows early if it's gone.

@@ -8,6 +8,7 @@ struct TunnelListView: View {
     @StateObject private var phoneSetup = PhoneSetupSession()
     @State private var isAdding = false
     @State private var tunnelToDelete: Tunnel?
+    @State private var tunnelToUnsync: Tunnel?
 
     var body: some View {
         NavigationStack {
@@ -20,7 +21,7 @@ struct TunnelListView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 48, style: .continuous))
                     Text("Warren")
                         .font(.title2.bold())
-                    Text("Select a tunnel to connect or disconnect. Press and hold to delete it.")
+                    Text("Select a tunnel to connect or disconnect. Press and hold for more options.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -39,6 +40,11 @@ struct TunnelListView: View {
                                 Task { await store.toggle(tunnel) }
                             }
                             .contextMenu {
+                                if tunnel.isSynced {
+                                    Button("Stop Syncing with iCloud") { tunnelToUnsync = tunnel }
+                                } else {
+                                    Button("Sync with iCloud") { Task { await store.setSynced(tunnel, true) } }
+                                }
                                 Button("Delete", role: .destructive) { tunnelToDelete = tunnel }
                             }
                         }
@@ -55,6 +61,10 @@ struct TunnelListView: View {
                         }
                     }
                 }
+                // The focused row grows past the list's edges. Let it, but still hide
+                // rows that scroll above or below the list.
+                .scrollClipDisabled()
+                .mask(Rectangle().padding(.horizontal, -80).padding(.vertical, -16))
             }
             .padding(.horizontal, 80)
             .navigationTitle("Tunnels")
@@ -62,8 +72,8 @@ struct TunnelListView: View {
             .onAppear { if ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] != nil { isAdding = true } }
             #endif
             .onAppear {
-                phoneSetup.save = { id, name, config in
-                    try await store.add(id: id ?? UUID(), name: name, wgQuickConfig: config)
+                phoneSetup.save = { id, name, config, syncs in
+                    try await store.add(id: id ?? UUID(), name: name, wgQuickConfig: config, syncs: syncs)
                 }
                 #if DEBUG
                 // Lets the Mac stand in for an iPhone, over plain TCP: see TESTING.md.
@@ -85,6 +95,18 @@ struct TunnelListView: View {
                     tunnelToDelete = nil
                 }
                 Button("Cancel", role: .cancel) { tunnelToDelete = nil }
+            }
+            .alert(
+                "Stop syncing \(tunnelToUnsync?.name ?? "tunnel")?",
+                isPresented: Binding(get: { tunnelToUnsync != nil }, set: { if !$0 { tunnelToUnsync = nil } })
+            ) {
+                Button("Stop Syncing", role: .destructive) {
+                    if let tunnel = tunnelToUnsync { Task { await store.setSynced(tunnel, false) } }
+                    tunnelToUnsync = nil
+                }
+                Button("Cancel", role: .cancel) { tunnelToUnsync = nil }
+            } message: {
+                Text("It stays on this device, and is removed from iCloud and your other devices.")
             }
             .alert(
                 "Something went wrong",
@@ -110,7 +132,14 @@ private struct TunnelRow: View {
                     .fill(tunnel.status == .connected ? Color.green : (tunnel.status.isActive ? Color.orange : Color.gray))
                     .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(tunnel.name).font(.headline)
+                    HStack(spacing: 16) {
+                        Text(tunnel.name).font(.headline)
+                        if !tunnel.isSynced {
+                            Label("This device only", systemImage: "icloud.slash")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                     if !tunnel.server.isEmpty {
                         Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
                     }

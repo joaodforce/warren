@@ -12,11 +12,15 @@ extension NETunnelProviderProtocol {
     static let legacyConfigKey = "WgQuickConfig"
     /// A stable ID that links the VPN profile to its iCloud record.
     static let warrenIDKey = "WarrenID"
+    /// Set on tunnels that the person chose not to sync with iCloud.
+    static let localOnlyKey = "WarrenLocalOnly"
 
-    convenience init(tunnelConfiguration: TunnelConfiguration, warrenID: UUID) {
+    convenience init(tunnelConfiguration: TunnelConfiguration, warrenID: UUID, isSynced: Bool) {
         self.init()
         providerBundleIdentifier = Bundle.main.warrenTunnelBundleIdentifier
-        providerConfiguration = [Self.warrenIDKey: warrenID.uuidString]
+        var configuration: [String: Any] = [Self.warrenIDKey: warrenID.uuidString]
+        if !isSynced { configuration[Self.localOnlyKey] = true }
+        providerConfiguration = configuration
 
         let endpoints = tunnelConfiguration.peers.compactMap { $0.endpoint }
         if endpoints.count == 1 {
@@ -30,6 +34,10 @@ extension NETunnelProviderProtocol {
 
     var wgQuickConfig: String? {
         warrenID.flatMap(TunnelKeychain.config(for:)) ?? legacyConfig
+    }
+
+    var isSynced: Bool {
+        providerConfiguration?[Self.localOnlyKey] as? Bool != true
     }
 
     var legacyConfig: String? {

@@ -9,6 +9,7 @@ struct TunnelListView: View {
     @State private var addMode: AddTunnelView.Source?
     @State private var isImportingFile = false
     @State private var tunnelToDelete: Tunnel?
+    @State private var tunnelToUnsync: Tunnel?
 
     var body: some View {
         NavigationStack {
@@ -17,6 +18,14 @@ struct TunnelListView: View {
                     ForEach(store.tunnels) { tunnel in
                         TunnelRow(tunnel: tunnel) {
                             Task { await store.toggle(tunnel) }
+                        }
+                        .contextMenu {
+                            if tunnel.isSynced {
+                                Button { tunnelToUnsync = tunnel } label: { Label("Stop Syncing with iCloud", systemImage: "icloud.slash") }
+                            } else {
+                                Button { Task { await store.setSynced(tunnel, true) } } label: { Label("Sync with iCloud", systemImage: "icloud") }
+                            }
+                            Button(role: .destructive) { tunnelToDelete = tunnel } label: { Label("Delete", systemImage: "trash") }
                         }
                         .swipeActions {
                             Button("Delete", role: .destructive) { tunnelToDelete = tunnel }
@@ -66,7 +75,19 @@ struct TunnelListView: View {
                 }
                 Button("Cancel", role: .cancel) { tunnelToDelete = nil }
             } message: {
-                Text("It's also removed from iCloud and your other devices.")
+                Text(tunnelToDelete?.isSynced == false ? "It's only on this device." : "It's also removed from iCloud and your other devices.")
+            }
+            .alert(
+                "Stop syncing \(tunnelToUnsync?.name ?? "tunnel")?",
+                isPresented: Binding(get: { tunnelToUnsync != nil }, set: { if !$0 { tunnelToUnsync = nil } })
+            ) {
+                Button("Stop Syncing", role: .destructive) {
+                    if let tunnel = tunnelToUnsync { Task { await store.setSynced(tunnel, false) } }
+                    tunnelToUnsync = nil
+                }
+                Button("Cancel", role: .cancel) { tunnelToUnsync = nil }
+            } message: {
+                Text("It stays on this device, and is removed from iCloud and your other devices.")
             }
             .alert(
                 "Something went wrong",
@@ -97,7 +118,14 @@ private struct TunnelRow: View {
     var body: some View {
         Toggle(isOn: Binding(get: { tunnel.status.isActive }, set: { _ in toggle() })) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tunnel.name).font(.headline)
+                HStack(spacing: 8) {
+                    Text(tunnel.name).font(.headline)
+                    if !tunnel.isSynced {
+                        Label("This device only", systemImage: "icloud.slash")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 Text(tunnel.status == .disconnected ? tunnel.server : tunnel.status.label)
                     .font(.caption)
                     .foregroundStyle(tunnel.status == .connected ? .green : .secondary)

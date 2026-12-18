@@ -11,7 +11,7 @@ import NetworkExtension
 /// Environment variables:
 /// - `WARREN_TEST_CONFIG`: a wg-quick config, base64 encoded. Added if no tunnel has the name yet.
 /// - `WARREN_TEST_NAME`: the tunnel's name. Defaults to "Warren Test".
-/// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete` or `status`.
+/// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete`, `status`, `sync` or `unsync`.
 /// - `WARREN_TEST_HTTP`: `host:port` of a web server to fetch from, with `connect` (once connected) or `status`.
 @MainActor
 enum DebugTestHook {
@@ -40,6 +40,7 @@ enum DebugTestHook {
         }
 
         let proto = tunnel.manager.protocolConfiguration as? NETunnelProviderProtocol
+        report("synced=\(tunnel.isSynced)")
         report("config in keychain: \(TunnelKeychain.config(for: tunnel.id) != nil), in VPN profile: \(proto?.legacyConfig != nil)")
 
         switch action {
@@ -53,6 +54,10 @@ enum DebugTestHook {
             if tunnel.status.isActive { await store.toggle(tunnel) }
             for _ in 0..<20 where tunnel.status != .disconnected { try? await Task.sleep(for: .milliseconds(500)) }
             report("status=\(tunnel.status.label)")
+        case "sync", "unsync":
+            await store.setSynced(tunnel, action == "sync")
+            report("synced=\(store.tunnels.first { $0.name == name }?.isSynced == true) error=\(store.lastError ?? "none")")
+            try? await Task.sleep(for: .seconds(8)) // Time to reach iCloud before the app is closed.
         case "delete":
             await store.delete(tunnel)
             report("deleted, tunnels=\(store.tunnels.count)")
