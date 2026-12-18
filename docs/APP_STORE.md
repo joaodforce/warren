@@ -23,6 +23,14 @@ Nothing here has been submitted. Still to do by hand is under [Before the first 
 
 The pages are in `website/warren`. They pick the visitor's language, and `?lang=en`, `?lang=pt` and `?lang=es` choose one.
 
+They're on Cloudflare Pages, in the project `warren-site`. Publishing is by hand, with a Cloudflare token that can edit Pages in `CLOUDFLARE_API_TOKEN`:
+
+```sh
+npx wrangler pages deploy website --project-name warren-site --branch main
+```
+
+The rest of joaodforce.com redirects elsewhere. Its redirect rule skips `/warren`, `/warren/…` and `/.well-known/acme-challenge/…`, which Cloudflare uses to check the domain. The `email_off` comments in the pages stop Cloudflare from replacing the support address with a script.
+
 **Name:** try `Warren` first. On December 18, a search of the US and Brazilian stores showed many apps with Warren in a longer name, mostly schools, counties and an investment app, but none called just "Warren". Only creating the record shows whether it's free. If it's taken, use the fallback below.
 
 ## Text
