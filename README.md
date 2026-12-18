@@ -44,11 +44,15 @@ Warren is one universal app: the tvOS and iOS apps share the bundle ID `dev.joao
 
 Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joaodforce/wireguard-apple/tree/tvos-support) that adds tvOS support. The `WireGuardGoBridge` targets build wireguard-go with Go as part of the build.
 
+### Private keys
+
+A tunnel's config, with its private key, is stored in the device's keychain, where Warren and its tunnel extension can read it. The VPN profile only holds the tunnel's name, server address and ID.
+
 ### iCloud sync
 
 Tunnels sync through the CloudKit container `iCloud.dev.joaodforce.warren`, in the user's private database, using CKSyncEngine. Each tunnel is a `Tunnel` record in the `Tunnels` zone, and its config is stored in `encryptedValues`. A tunnel added on the iPhone shows up on the Apple TV, and deleting it removes it everywhere.
 
-**Status: early.** On real devices, adding a tunnel has synced both ways between an iPhone and an Apple TV, and deleting it on the iPhone removed it from the TV. Offline changes and conflicts haven't been tested yet.
+**Status: early.** On real devices, adding a tunnel has synced both ways between an iPhone and an Apple TV, and deleting it on either one removed it from the other. Offline changes and conflicts haven't been tested yet.
 
 ### Simulators
 

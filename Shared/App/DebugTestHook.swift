@@ -12,7 +12,7 @@ import NetworkExtension
 /// - `WARREN_TEST_CONFIG`: a wg-quick config, base64 encoded. Added if no tunnel has the name yet.
 /// - `WARREN_TEST_NAME`: the tunnel's name. Defaults to "Warren Test".
 /// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete` or `status`.
-/// - `WARREN_TEST_HTTP`: `host:port` of a web server to fetch from once connected.
+/// - `WARREN_TEST_HTTP`: `host:port` of a web server to fetch from, with `connect` (once connected) or `status`.
 @MainActor
 enum DebugTestHook {
     static func run(store: TunnelStore) async {
@@ -39,6 +39,9 @@ enum DebugTestHook {
             return
         }
 
+        let proto = tunnel.manager.protocolConfiguration as? NETunnelProviderProtocol
+        report("config in keychain: \(TunnelKeychain.config(for: tunnel.id) != nil), in VPN profile: \(proto?.legacyConfig != nil)")
+
         switch action {
         case "connect":
             if !tunnel.status.isActive { await store.toggle(tunnel) }
@@ -55,6 +58,7 @@ enum DebugTestHook {
             report("deleted, tunnels=\(store.tunnels.count)")
         default:
             report("status=\(tunnel.status.label)")
+            if let target = env["WARREN_TEST_HTTP"] { report("http: \(await fetch(target))") }
             await reportRuntime(tunnel)
         }
         try? await Task.sleep(for: .seconds(2))

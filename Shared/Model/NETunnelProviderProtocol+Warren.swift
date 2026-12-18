@@ -5,17 +5,18 @@ import WireGuardKit
 
 /// How Warren stores a tunnel inside its VPN profile.
 ///
-/// For now the wg-quick config lives in the provider configuration. A later step
-/// moves the private key into the shared keychain, as the WireGuard app does.
+/// The profile only holds the tunnel's Warren ID. The wg-quick config, with the
+/// private key, is in the keychain under that ID: see `TunnelKeychain`.
 extension NETunnelProviderProtocol {
-    static let wgQuickConfigKey = "WgQuickConfig"
+    /// Where early builds kept the config. Only read to move it to the keychain.
+    static let legacyConfigKey = "WgQuickConfig"
     /// A stable ID that links the VPN profile to its iCloud record.
     static let warrenIDKey = "WarrenID"
 
-    convenience init(wgQuickConfig: String, tunnelConfiguration: TunnelConfiguration, warrenID: UUID) {
+    convenience init(tunnelConfiguration: TunnelConfiguration, warrenID: UUID) {
         self.init()
         providerBundleIdentifier = Bundle.main.warrenTunnelBundleIdentifier
-        providerConfiguration = [Self.wgQuickConfigKey: wgQuickConfig, Self.warrenIDKey: warrenID.uuidString]
+        providerConfiguration = [Self.warrenIDKey: warrenID.uuidString]
 
         let endpoints = tunnelConfiguration.peers.compactMap { $0.endpoint }
         if endpoints.count == 1 {
@@ -28,7 +29,11 @@ extension NETunnelProviderProtocol {
     }
 
     var wgQuickConfig: String? {
-        providerConfiguration?[Self.wgQuickConfigKey] as? String
+        warrenID.flatMap(TunnelKeychain.config(for:)) ?? legacyConfig
+    }
+
+    var legacyConfig: String? {
+        providerConfiguration?[Self.legacyConfigKey] as? String
     }
 
     var warrenID: UUID? {

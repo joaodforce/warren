@@ -2,6 +2,7 @@
 
 import Foundation
 import NetworkExtension
+import os
 import WireGuardKit
 
 /// One VPN profile that Warren manages.
@@ -28,8 +29,13 @@ final class TunnelStore: ObservableObject {
     @Published var lastError: String?
     @Published private(set) var iCloudStatus: String?
 
+    private let log = Logger(subsystem: "dev.joaodforce.warren", category: "store")
     private var sync: TunnelSync?
     private var statusObserver: NSObjectProtocol?
+    /// Tunnels whose config was saved since the app started. A reload can be working from
+    /// a list that's older than the save, so its cleanup must never delete these.
+    private var savedIDs: Set<UUID> = []
+    private var reloadTask: Task<Void, Never>?
 
     init(enableSync: Bool = true) {
         statusObserver = NotificationCenter.default.addObserver(
@@ -54,31 +60,67 @@ final class TunnelStore: ObservableObject {
         iCloudStatus = status
     }
 
+    /// Loads the tunnels. Reloads run one after another, because overlapping ones can
+    /// save the same VPN profile twice and fail with "configuration is stale".
     func reload() async {
+        let previous = reloadTask
+        let task = Task {
+            await previous?.value
+            await loadTunnels()
+        }
+        reloadTask = task
+        await task.value
+    }
+
+    private func loadTunnels() async {
         do {
             var managers = try await NETunnelProviderManager.loadAllFromPreferences()
                 .filter { ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == Bundle.main.warrenTunnelBundleIdentifier }
 
-            // Profiles made before iCloud sync have no Warren ID yet: give them one.
-            for manager in managers where (manager.protocolConfiguration as? NETunnelProviderProtocol)?.warrenID == nil {
-                guard let proto = manager.protocolConfiguration as? NETunnelProviderProtocol else { continue }
-                var providerConfiguration = proto.providerConfiguration ?? [:]
-                providerConfiguration[NETunnelProviderProtocol.warrenIDKey] = UUID().uuidString
-                proto.providerConfiguration = providerConfiguration
-                manager.protocolConfiguration = proto
-                try? await manager.saveToPreferences()
+            for manager in managers {
+                await migrate(manager)
             }
             managers = managers.filter { ($0.protocolConfiguration as? NETunnelProviderProtocol)?.warrenID != nil }
 
             tunnels = managers
                 .map(Tunnel.init)
                 .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            TunnelKeychain.deleteAll(except: Set(tunnels.map(\.id)).union(savedIDs))
         } catch {
             #if targetEnvironment(simulator)
             lastError = "VPN tunnels don't run in the Simulator. Use a real device to add and connect tunnels."
             #else
             lastError = "Couldn't load tunnels: \(error.localizedDescription)"
             #endif
+        }
+    }
+
+    /// Updates profiles made by early builds: gives them a Warren ID, and moves the
+    /// config out of the VPN profile into the keychain.
+    private func migrate(_ manager: NETunnelProviderManager) async {
+        guard let proto = manager.protocolConfiguration as? NETunnelProviderProtocol else { return }
+        // Saving a profile can interrupt its tunnel, so wait until it's off.
+        guard proto.warrenID == nil || (proto.legacyConfig != nil && !manager.connection.status.isActive) else { return }
+
+        var providerConfiguration = proto.providerConfiguration ?? [:]
+        let id = proto.warrenID ?? UUID()
+        providerConfiguration[NETunnelProviderProtocol.warrenIDKey] = id.uuidString
+        savedIDs.insert(id)
+
+        do {
+            if let legacyConfig = proto.legacyConfig {
+                if TunnelKeychain.config(for: id) == nil { try TunnelKeychain.save(legacyConfig, for: id) }
+                // Only drop the old copy once the keychain can return the config.
+                if TunnelKeychain.config(for: id) != nil {
+                    providerConfiguration[NETunnelProviderProtocol.legacyConfigKey] = nil
+                }
+            }
+            proto.providerConfiguration = providerConfiguration
+            manager.protocolConfiguration = proto
+            try await manager.saveToPreferences()
+        } catch {
+            // The old copy still works, and the next reload tries again.
+            log.error("Couldn't migrate a tunnel: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -130,6 +172,7 @@ final class TunnelStore: ObservableObject {
         do {
             tunnel.manager.connection.stopVPNTunnel()
             try await tunnel.manager.removeFromPreferences()
+            TunnelKeychain.delete(tunnel.id)
             sync?.tunnelDeleted(tunnel.id)
         } catch {
             lastError = "Couldn't delete \(tunnel.name): \(error.localizedDescription)"
@@ -178,10 +221,24 @@ final class TunnelStore: ObservableObject {
     }
 
     private func saveProfile(manager: NETunnelProviderManager, id: UUID, name: String, config: String, tunnelConfiguration: TunnelConfiguration, enable: Bool) async throws {
+        savedIDs.insert(id)
+        let previousConfig = TunnelKeychain.config(for: id)
+        try TunnelKeychain.save(config, for: id)
+
         manager.localizedDescription = name
-        manager.protocolConfiguration = NETunnelProviderProtocol(wgQuickConfig: config, tunnelConfiguration: tunnelConfiguration, warrenID: id)
+        manager.protocolConfiguration = NETunnelProviderProtocol(tunnelConfiguration: tunnelConfiguration, warrenID: id)
         manager.isEnabled = enable
-        try await manager.saveToPreferences()
+        do {
+            try await manager.saveToPreferences()
+        } catch {
+            // Keep the keychain in step with the profile that's still there, if any.
+            if let previousConfig {
+                try? TunnelKeychain.save(previousConfig, for: id)
+            } else {
+                TunnelKeychain.delete(id)
+            }
+            throw error
+        }
     }
 }
 

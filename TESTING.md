@@ -33,6 +33,14 @@ You need Docker. Keep the server's folder outside this repo: **it holds private 
 
 2. Put the Mac's LAN IP in a `.env` file next to it, for example `WARREN_TEST_HOST=192.168.1.10`. The devices must be on the same network. If the IP changes later, update the file and start the server again.
 
+3. On Docker Desktop, add this to the end of the `PostUp` line in `config/templates/server.conf` and `config/wg_confs/wg0.conf` after the first start, then run `docker restart warren-testserver`:
+
+   ```
+   ; tc qdisc replace dev %i clsact; tc filter replace dev %i egress protocol ip prio 1 handle 1 matchall action csum ip4h and tcp and udp and icmp
+   ```
+
+   Docker Desktop forwards internet replies with unfinished checksums. Linux clients accept them inside a tunnel, but Apple devices drop them, so full-traffic tunnels connect and then nothing loads.
+
 Then, from that folder:
 
 | To | Run |
@@ -43,6 +51,12 @@ Then, from that folder:
 | Get new keys | stop it, delete `config/`, start it again |
 
 The device configs are `config/peer_appletv/peer_appletv.conf` and `config/peer_iphone/peer_iphone.conf`, each with a QR code as a PNG beside it. They only route `10.13.13.0/24` through the tunnel, but they do send DNS to the server, so disconnect the device before you stop the server.
+
+### A full-traffic tunnel
+
+To send all of a device's traffic through the server, copy a peer's config and change its last line to `AllowedIPs = 0.0.0.0/0, ::/0`. Use a separate peer for it (add a name to `PEERS`). The server only forwards IPv4.
+
+Don't connect two devices with the same config at once: they share a key, so replies go to whichever one spoke last.
 
 ## Driving a device from the Mac
 
