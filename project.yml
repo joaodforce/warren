@@ -93,9 +93,9 @@ targetTemplates:
   WireGuardGoBridge:
     type: ""
     legacy:
-      toolPath: /usr/bin/make
-      arguments: $(ACTION)
-      workingDirectory: $(BUILD_DIR)/../../SourcePackages/checkouts/wireguard-apple/Sources/WireGuardKitGo
+      toolPath: /bin/sh
+      arguments: scripts/build-go-bridge.sh $(ACTION)
+      workingDirectory: $(PROJECT_DIR)
       passSettings: true
 
 targets:

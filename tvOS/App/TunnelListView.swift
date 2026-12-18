@@ -81,7 +81,7 @@ struct TunnelListView: View {
                 switch ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] {
                 case nil: break
                 case "about": isShowingAbout = true
-                case "privacy": break
+                case "privacy", "list": break
                 case "detail": Task { await store.reload(); openTunnel = store.tunnels.first?.id }
                 default: isAdding = true
                 }
@@ -144,28 +144,22 @@ private struct TunnelRow: View {
                         .fill(tunnel.isConnected ? Color.green : (tunnel.status.isActive ? Color.orange : Color.gray))
                         .frame(width: 20, height: 20)
                     VStack(alignment: .leading, spacing: 4) {
+                        Text(tunnel.name).font(.headline).lineLimit(1)
                         HStack(spacing: 16) {
-                            Text(tunnel.name).font(.headline)
+                            if !tunnel.server.isEmpty {
+                                Text(tunnel.server).lineLimit(1)
+                            }
                             if !tunnel.isSynced {
-                                // The longer warning needs the room.
-                                if tunnel.statusHint == nil {
-                                    Label("This device only", systemImage: "icloud.slash")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                } else {
-                                    Image(systemName: "icloud.slash")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                        .accessibilityLabel("This device only")
-                                }
+                                Label("This device only", systemImage: "icloud.slash").fixedSize()
                             }
                         }
-                        if !tunnel.server.isEmpty {
-                            Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
-                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
-                    Spacer()
+                    .layoutPriority(1)
+                    Spacer(minLength: 0)
                     Text(tunnel.statusLabel)
+                        .fixedSize()
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Image(systemName: tunnel.status.isActive ? "stop.circle" : "play.circle")

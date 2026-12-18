@@ -16,6 +16,7 @@ struct WarrenApp: App {
                 #if DEBUG
                 .task {
                     if ProcessInfo.processInfo.environment["WARREN_TEST_STYLE"] == "light" { NSApp.appearance = NSAppearance(named: .aqua) }
+                    if DemoTunnels.isOn { NSApp.activate() } // Screenshots need the window in front.
                     await DebugTestHook.run(store: store)
                 }
                 #endif
