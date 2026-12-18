@@ -36,21 +36,21 @@ button:disabled { opacity: .5; cursor: default; }
 <main>
 <header>
 <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16324A"/><stop offset="1" stop-color="#0B1826"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7A6B"/><stop offset="1" stop-color="#1C4F47"/></linearGradient><radialGradient id="g" cx=".5" cy=".78" r=".75"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#FFB547"/><stop offset="1" stop-color="#E0712B"/></radialGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#s)"/><path d="M0 760C120 470 340 360 512 360S904 470 1024 760V800C1024 924 924 1024 800 1024H224C100 1024 0 924 0 800Z" fill="url(#h)"/><path d="M272 900V700A240 240 0 0 1 752 700V900Z" fill="#123B36"/><path d="M320 900V708A192 192 0 0 1 704 708V900Z" fill="#0C2B28"/><path d="M372 900V716A140 140 0 0 1 652 716V900Z" fill="url(#g)"/><g fill="#FFB547"><circle cx="196" cy="236" r="18"/><circle cx="828" cy="236" r="18"/><circle cx="512" cy="164" r="22"/></g><path d="M196 236 512 164 828 236" fill="none" stroke="#FFB547" stroke-width="8" opacity=".55"/></svg>
-<h1>Add a tunnel to your Apple TV</h1>
-<p>Keep Warren's setup screen open on the TV.</p>
+<h1 data-i18n="title">Add a tunnel to your Apple TV</h1>
+<p data-i18n="keepOpen">Keep Warren's setup screen open on the TV.</p>
 </header>
 <form id="form" autocomplete="off">
-<label for="code">Code on the TV</label>
+<label for="code" data-i18n="code">Code on the TV</label>
 <input id="code" required maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
-<label for="name">Name</label>
+<label for="name" data-i18n="name">Name</label>
 <input id="name" required maxlength="60" placeholder="For example Home or Office">
-<label for="config">WireGuard config</label>
+<label for="config" data-i18n="config">WireGuard config</label>
 <textarea id="config" required spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="[Interface]&#10;PrivateKey = …&#10;&#10;[Peer]&#10;…"></textarea>
-<button type="button" id="pick">Choose a .conf File</button>
+<button type="button" id="pick" data-i18n="pick">Choose a .conf File</button>
 <input type="file" id="file" accept=".conf,.txt,text/plain" hidden>
-<label class="check"><input type="checkbox" id="syncs" checked> Sync with iCloud, so it appears in Warren on your other devices</label>
-<button type="submit" id="send">Send to Apple TV</button>
-<p class="hint">The config is encrypted with the code before it leaves this page.</p>
+<label class="check"><input type="checkbox" id="syncs" checked> <span data-i18n="sync">Sync with iCloud, so it appears in Warren on your other devices</span></label>
+<button type="submit" id="send" data-i18n="send">Send to Apple TV</button>
+<p class="hint" data-i18n="encrypted">The config is encrypted with the code before it leaves this page.</p>
 <div id="status" role="status" hidden></div>
 </form>
 </main>
@@ -173,6 +173,73 @@ var WarrenCrypto = (function () {
   function $(id) { return document.getElementById(id); }
   function show(text, kind) { var box = $("status"); box.textContent = text; box.className = kind || ""; box.hidden = false; }
 
+  var EN = {
+    namePlaceholder: "For example Home or Office",
+    tooBig: "That file is too big to be a WireGuard config.",
+    codeLength: "The code on the TV has 12 characters.",
+    sending: "Sending… If the TV asks to allow VPN configurations, choose Allow.",
+    unreachable: "Couldn't reach the TV. Check that its setup screen is still open, and that you're on the same network.",
+    wrongCode: "That code doesn't match the one on the TV.",
+    busy: "The TV is busy. Try again in a moment.",
+    added: "Done! The tunnel is on your Apple TV.",
+    missingName: "Give the tunnel a name.",
+    duplicateName: "A tunnel with that name already exists.",
+    invalidConfig: "That doesn't look like a valid WireGuard config. Check that you copied all of it."
+  };
+  var PT = {
+    title: "Adicione um túnel à sua Apple TV",
+    keepOpen: "Deixe a tela de configuração do Warren aberta na TV.",
+    code: "Código na TV",
+    name: "Nome",
+    config: "Configuração do WireGuard",
+    pick: "Escolher um arquivo .conf",
+    sync: "Sincronizar com o iCloud, para aparecer no Warren dos seus outros aparelhos",
+    send: "Enviar para a Apple TV",
+    encrypted: "A configuração é criptografada com o código antes de sair desta página.",
+    namePlaceholder: "Por exemplo, Casa ou Trabalho",
+    tooBig: "Esse arquivo é grande demais para ser uma configuração do WireGuard.",
+    codeLength: "O código na TV tem 12 caracteres.",
+    sending: "Enviando… Se a TV pedir para permitir configurações de VPN, escolha Permitir.",
+    unreachable: "Não foi possível acessar a TV. Veja se a tela de configuração continua aberta e se você está na mesma rede.",
+    wrongCode: "Esse código não é o mesmo que aparece na TV.",
+    busy: "A TV está ocupada. Tente de novo daqui a pouco.",
+    added: "Pronto! O túnel já está na sua Apple TV.",
+    missingName: "Dê um nome ao túnel.",
+    duplicateName: "Já existe um túnel com esse nome.",
+    invalidConfig: "Isso não parece uma configuração válida do WireGuard. Veja se você copiou tudo."
+  };
+  var ES = {
+    title: "Agrega un túnel a tu Apple TV",
+    keepOpen: "Deja abierta la pantalla de configuración de Warren en la TV.",
+    code: "Código en la TV",
+    name: "Nombre",
+    config: "Configuración de WireGuard",
+    pick: "Elegir un archivo .conf",
+    sync: "Sincronizar con iCloud, para que aparezca en Warren en tus otros dispositivos",
+    send: "Enviar al Apple TV",
+    encrypted: "La configuración se cifra con el código antes de salir de esta página.",
+    namePlaceholder: "Por ejemplo, Casa u Oficina",
+    tooBig: "Ese archivo es demasiado grande para ser una configuración de WireGuard.",
+    codeLength: "El código en la TV tiene 12 caracteres.",
+    sending: "Enviando… Si la TV pide permitir configuraciones de VPN, elige Permitir.",
+    unreachable: "No se pudo conectar con la TV. Revisa que la pantalla de configuración siga abierta y que estés en la misma red.",
+    wrongCode: "Ese código no coincide con el de la TV.",
+    busy: "La TV está ocupada. Vuelve a intentarlo en un momento.",
+    added: "¡Listo! El túnel ya está en tu Apple TV.",
+    missingName: "Ponle un nombre al túnel.",
+    duplicateName: "Ya existe un túnel con ese nombre.",
+    invalidConfig: "Eso no parece una configuración válida de WireGuard. Revisa que la hayas copiado completa."
+  };
+  var language = (navigator.languages || [navigator.language || "en"]).map(function (tag) { return tag.slice(0, 2).toLowerCase(); })
+    .filter(function (tag) { return tag === "en" || tag === "pt" || tag === "es"; })[0] || "en";
+  var texts = { en: EN, pt: PT, es: ES }[language];
+  function t(key) { return texts[key] || EN[key]; }
+  document.documentElement.lang = language === "pt" ? "pt-BR" : language;
+  if (language !== "en") {
+    document.querySelectorAll("[data-i18n]").forEach(function (element) { element.textContent = t(element.getAttribute("data-i18n")); });
+    $("name").placeholder = t("namePlaceholder");
+  }
+
   // The QR code puts the code after the #, which browsers never send over the network.
   var fromLink = decodeURIComponent(location.hash.slice(1));
   if (WarrenCrypto.cleanCode(fromLink).length === 12) { $("code").value = fromLink; $("name").focus(); }
@@ -182,7 +249,7 @@ var WarrenCrypto = (function () {
   $("file").onchange = function () {
     var file = this.files[0];
     if (!file) return;
-    if (file.size > 32768) { show("That file is too big to be a WireGuard config.", "bad"); return; }
+    if (file.size > 32768) { show(t("tooBig"), "bad"); return; }
     var reader = new FileReader();
     reader.onload = function () {
       $("config").value = reader.result;
@@ -194,21 +261,21 @@ var WarrenCrypto = (function () {
 
   $("form").onsubmit = function (event) {
     event.preventDefault();
-    if (WarrenCrypto.cleanCode($("code").value).length !== 12) { show("The code on the TV has 12 characters.", "bad"); return; }
+    if (WarrenCrypto.cleanCode($("code").value).length !== 12) { show(t("codeLength"), "bad"); return; }
     var button = $("send");
     button.disabled = true;
-    show("Sending… If the TV asks to allow VPN configurations, choose Allow.");
+    show(t("sending"));
     setTimeout(function () {
       var nonce = crypto.getRandomValues(new Uint8Array(12));
       var sealed = WarrenCrypto.encrypt($("code").value, nonce, { name: $("name").value, config: $("config").value, syncs: $("syncs").checked });
       fetch("/tunnel", { method: "POST", body: WarrenCrypto.base64(sealed) })
         .then(function (response) { return response.json(); })
         .then(function (reply) {
-          show(reply.message, reply.ok ? "good" : "bad");
+          show(t(reply.code) || reply.message, reply.ok ? "good" : "bad");
           if (reply.ok) { $("config").value = ""; $("name").value = ""; }
           button.disabled = reply.ok;
         })
-        .catch(function () { show("Couldn't reach the TV. Check that its setup screen is still open, and that you're on the same network.", "bad"); button.disabled = false; });
+        .catch(function () { show(t("unreachable"), "bad"); button.disabled = false; });
     }, 30);
   };
 })();

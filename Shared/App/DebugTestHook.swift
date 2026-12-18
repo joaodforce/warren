@@ -11,7 +11,8 @@ import NetworkExtension
 /// Environment variables:
 /// - `WARREN_TEST_CONFIG`: a wg-quick config, base64 encoded. Added if no tunnel has the name yet.
 /// - `WARREN_TEST_NAME`: the tunnel's name. Defaults to "Warren Test".
-/// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete`, `status`, `sync` or `unsync`.
+/// - `WARREN_TEST_ACTION`: `connect`, `disconnect`, `delete`, `status`, `sync`, `unsync`, `resync` (off and on, twice) or `rename`.
+/// - `WARREN_TEST_NEW_NAME`: the new name, with `rename`.
 /// - `WARREN_TEST_HTTP`: `host:port` of a web server to fetch from, with `connect` (once connected) or `status`.
 @MainActor
 enum DebugTestHook {
@@ -56,8 +57,22 @@ enum DebugTestHook {
             report("status=\(tunnel.status.label)")
         case "sync", "unsync":
             await store.setSynced(tunnel, action == "sync")
-            report("synced=\(store.tunnels.first { $0.name == name }?.isSynced == true) error=\(store.lastError ?? "none")")
+            report("synced=\(store.tunnels.first { $0.name == name }?.isSynced == true) status=\(tunnel.status.label) error=\(store.lastError ?? "none")")
             try? await Task.sleep(for: .seconds(8)) // Time to reach iCloud before the app is closed.
+        case "resync":
+            // Turns sync off and on again, then waits for iCloud's answers.
+            for _ in 0..<2 {
+                for syncs in [false, true] {
+                    guard let current = store.tunnels.first(where: { $0.name == name }) else { break }
+                    await store.setSynced(current, syncs)
+                    try? await Task.sleep(for: .seconds(3))
+                }
+            }
+            report("still here: \(store.tunnels.contains { $0.name == name }) status=\(tunnel.status.label)")
+        case "rename":
+            await store.rename(tunnel, to: env["WARREN_TEST_NEW_NAME"] ?? name)
+            report("names=\(store.tunnels.map(\.name)) status=\(tunnel.status.label) error=\(store.lastError ?? "none")")
+            try? await Task.sleep(for: .seconds(8))
         case "delete":
             await store.delete(tunnel)
             report("deleted, tunnels=\(store.tunnels.count)")

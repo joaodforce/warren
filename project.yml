@@ -18,6 +18,7 @@ settings:
     DEVELOPMENT_TEAM: R8D82TKAX4
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
+    SWIFT_EMIT_LOC_STRINGS: YES
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     TVOS_DEPLOYMENT_TARGET: "17.0"
@@ -111,6 +112,8 @@ targets:
       path: tvOS/App/Info.plist
       properties:
         CFBundleDisplayName: Warren
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, pt-BR, es]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -167,6 +170,8 @@ targets:
       path: iOS/App/Info.plist
       properties:
         CFBundleDisplayName: Warren
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, pt-BR, es]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}

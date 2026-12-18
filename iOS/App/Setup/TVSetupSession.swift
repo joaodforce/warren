@@ -11,7 +11,7 @@ import os
 final class TVSetupSession: ObservableObject, Identifiable {
     struct TVError: LocalizedError { let errorDescription: String? }
 
-    static let lostConnection = "Lost the connection to your Apple TV. Choose this iPhone again on the TV. What you entered here is kept."
+    static let lostConnection = String(localized: "Lost the connection to your Apple TV. Choose this iPhone again on the TV. What you entered here is kept.")
 
     let id = UUID()
     @Published private(set) var deviceName: String

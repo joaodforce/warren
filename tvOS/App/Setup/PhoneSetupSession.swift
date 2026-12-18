@@ -72,7 +72,7 @@ final class PhoneSetupSession: ObservableObject {
                 do {
                     let savedID = try await save(id, name, config, syncs ?? true)
                     note("saved the tunnel")
-                    try? await channel.send(.result(ok: true, message: "\(name) is on your Apple TV."))
+                    try? await channel.send(.result(ok: true, message: String(localized: "\(name) is on your Apple TV.")))
                     guard self.channel === channel else { return }
                     step = .added(savedID)
                     break
@@ -92,7 +92,7 @@ final class PhoneSetupSession: ObservableObject {
             if case SetupChannel.ChannelError.invalidMessage = error {
                 step = .failed(error.localizedDescription)
             } else {
-                step = .failed("Lost the connection to your iPhone. Choose it again to continue. What you entered on it is kept.")
+                step = .failed(String(localized: "Lost the connection to your iPhone. Choose it again to continue. What you entered on it is kept."))
             }
         }
     }

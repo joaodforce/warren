@@ -23,6 +23,7 @@ struct WarrenApp: App {
                 }
                 #if DEBUG
                 .task { await DebugTestHook.run(store: store) }
+                .preferredColorScheme(ProcessInfo.processInfo.environment["WARREN_TEST_STYLE"] == "light" ? .light : nil)
                 #endif
         }
     }

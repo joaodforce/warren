@@ -11,12 +11,34 @@ struct Tunnel: Identifiable {
 
     /// The stable ID shared with the tunnel's iCloud record.
     var id: UUID { tunnelProtocol?.warrenID ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000")! }
-    var name: String { manager.localizedDescription ?? "Unnamed" }
+    var name: String { manager.localizedDescription ?? String(localized: "Unnamed") }
     var server: String { manager.protocolConfiguration?.serverAddress ?? "" }
     var status: NEVPNStatus { manager.connection.status }
     var wgQuickConfig: String? { tunnelProtocol?.wgQuickConfig }
     /// False for a tunnel that stays on this device.
     var isSynced: Bool { tunnelProtocol?.isSynced ?? true }
+
+    /// Bytes received and sent since the tunnel connected, from its extension.
+    @MainActor
+    func traffic() async -> (received: Int64, sent: Int64)? {
+        guard status == .connected, let session = manager.connection as? NETunnelProviderSession else { return nil }
+        let data: Data? = await withCheckedContinuation { continuation in
+            do {
+                try session.sendProviderMessage(Data([0])) { continuation.resume(returning: $0) }
+            } catch {
+                continuation.resume(returning: nil)
+            }
+        }
+        guard let data else { return nil }
+        var received: Int64 = 0, sent: Int64 = 0
+        for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
+            let parts = line.split(separator: "=", maxSplits: 1)
+            guard parts.count == 2, let value = Int64(parts[1]) else { continue }
+            if parts[0] == "rx_bytes" { received += value }
+            if parts[0] == "tx_bytes" { sent += value }
+        }
+        return (received, sent)
+    }
 
     private var tunnelProtocol: NETunnelProviderProtocol? { manager.protocolConfiguration as? NETunnelProviderProtocol }
 }
@@ -38,6 +60,8 @@ final class TunnelStore: ObservableObject {
     /// a list that's older than the save, so its cleanup must never delete these.
     private var savedIDs: Set<UUID> = []
     private var reloadTask: Task<Void, Never>?
+    /// Tunnels whose sync setting is changing right now. A deletion from iCloud must not remove them.
+    private var changingSyncIDs: Set<UUID> = []
 
     init(enableSync: Bool = true) {
         statusObserver = NotificationCenter.default.addObserver(
@@ -90,9 +114,9 @@ final class TunnelStore: ObservableObject {
             TunnelKeychain.deleteAll(except: Set(tunnels.map(\.id)).union(savedIDs))
         } catch {
             #if targetEnvironment(simulator)
-            lastError = "VPN tunnels don't run in the Simulator. Use a real device to add and connect tunnels."
+            lastError = String(localized: "VPN tunnels don't run in the Simulator. Use a real device to add and connect tunnels.")
             #else
-            lastError = "Couldn't load tunnels: \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't load tunnels: \(error.localizedDescription)")
             #endif
         }
     }
@@ -172,7 +196,7 @@ final class TunnelStore: ObservableObject {
             }
             try manager.connection.startVPNTunnel()
         } catch {
-            lastError = "Couldn't connect \(tunnel.name): \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't connect \(tunnel.name): \(error.localizedDescription)")
         }
     }
 
@@ -184,9 +208,31 @@ final class TunnelStore: ObservableObject {
             TunnelKeychain.delete(tunnel.id)
             if isSynced { sync?.tunnelDeleted(tunnel.id) }
         } catch {
-            lastError = "Couldn't delete \(tunnel.name): \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't delete \(tunnel.name): \(error.localizedDescription)")
         }
         await reload()
+    }
+
+    func rename(_ tunnel: Tunnel, to newName: String) async {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard name != tunnel.name else { return }
+        do {
+            guard !name.isEmpty else { throw AddTunnelError.missingName }
+            guard !tunnels.contains(where: { $0.name == name }) else { throw AddTunnelError.duplicateName }
+            let previous = tunnel.manager.localizedDescription
+            tunnel.manager.localizedDescription = name
+            do {
+                try await tunnel.manager.saveToPreferences()
+            } catch {
+                tunnel.manager.localizedDescription = previous
+                throw error
+            }
+        } catch {
+            lastError = String(localized: "Couldn't rename \(tunnel.name): \(error.localizedDescription)")
+            return
+        }
+        await reload()
+        if tunnel.isSynced { sync?.tunnelSaved(tunnel.id) }
     }
 
     /// Starts syncing a tunnel, or keeps it on this device only. Turning sync off deletes
@@ -194,6 +240,8 @@ final class TunnelStore: ObservableObject {
     func setSynced(_ tunnel: Tunnel, _ syncs: Bool) async {
         guard tunnel.isSynced != syncs,
               let proto = tunnel.manager.protocolConfiguration as? NETunnelProviderProtocol else { return }
+        changingSyncIDs.insert(tunnel.id)
+        defer { changingSyncIDs.remove(tunnel.id) }
         let previous = proto.providerConfiguration
         do {
             proto.providerConfiguration?[NETunnelProviderProtocol.localOnlyKey] = syncs ? nil : true
@@ -202,7 +250,7 @@ final class TunnelStore: ObservableObject {
         } catch {
             proto.providerConfiguration = previous
             tunnel.manager.protocolConfiguration = proto
-            lastError = "Couldn't change iCloud sync for \(tunnel.name): \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't change iCloud sync for \(tunnel.name): \(error.localizedDescription)")
             await reload()
             return
         }
@@ -226,7 +274,7 @@ final class TunnelStore: ObservableObject {
         if let existing, existing.name == name, existing.wgQuickConfig == config { return }
 
         guard let tunnelConfiguration = try? TunnelConfiguration(fromWgQuickConfig: config, called: name) else {
-            lastError = "A tunnel from iCloud, \(name), has a config Warren can't read."
+            lastError = String(localized: "A tunnel from iCloud, \(name), has a config Warren can't read.")
             return
         }
         var uniqueName = name
@@ -239,14 +287,14 @@ final class TunnelStore: ObservableObject {
             // A profile from iCloud is not switched on, so it doesn't replace the active VPN.
             try await saveProfile(manager: existing?.manager ?? NETunnelProviderManager(), id: id, name: uniqueName, config: config, tunnelConfiguration: tunnelConfiguration, enable: existing?.manager.isEnabled ?? false, syncs: true)
         } catch {
-            lastError = "Couldn't save \(name) from iCloud: \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't save \(name) from iCloud: \(error.localizedDescription)")
         }
         await reload()
     }
 
     /// Removes the local VPN profile of a tunnel that was deleted in iCloud.
     func applyRemoteDeletion(id: UUID) async {
-        guard let tunnel = tunnels.first(where: { $0.id == id }), tunnel.isSynced else { return }
+        guard let tunnel = tunnels.first(where: { $0.id == id }), tunnel.isSynced, !changingSyncIDs.contains(id) else { return }
         tunnel.manager.connection.stopVPNTunnel()
         try? await tunnel.manager.removeFromPreferences()
         await reload()
@@ -281,9 +329,9 @@ enum AddTunnelError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingName: return "Give the tunnel a name."
-        case .duplicateName: return "A tunnel with that name already exists."
-        case .invalidConfig(let detail): return "That doesn't look like a valid WireGuard config (\(detail))."
+        case .missingName: return String(localized: "Give the tunnel a name.")
+        case .duplicateName: return String(localized: "A tunnel with that name already exists.")
+        case .invalidConfig(let detail): return String(localized: "That doesn't look like a valid WireGuard config (\(detail)).")
         }
     }
 }
@@ -291,13 +339,13 @@ enum AddTunnelError: LocalizedError {
 extension NEVPNStatus {
     var label: String {
         switch self {
-        case .invalid: return "Invalid"
-        case .disconnected: return "Disconnected"
-        case .connecting: return "Connecting…"
-        case .connected: return "Connected"
-        case .reasserting: return "Reconnecting…"
-        case .disconnecting: return "Disconnecting…"
-        @unknown default: return "Unknown"
+        case .invalid: return String(localized: "Invalid")
+        case .disconnected: return String(localized: "Disconnected")
+        case .connecting: return String(localized: "Connecting…")
+        case .connected: return String(localized: "Connected")
+        case .reasserting: return String(localized: "Reconnecting…")
+        case .disconnecting: return String(localized: "Disconnecting…")
+        @unknown default: return String(localized: "Unknown")
         }
     }
 

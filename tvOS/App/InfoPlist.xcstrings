@@ -1,0 +1,28 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warren shows a web page on your local network, so you can add a tunnel from a computer or phone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Warren mostra uma página web na sua rede local, para você adicionar um túnel pelo computador ou celular."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warren muestra una página web en tu red local para que puedas agregar un túnel desde una computadora o un teléfono."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

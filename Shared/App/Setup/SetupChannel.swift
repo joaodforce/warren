@@ -30,8 +30,8 @@ final class SetupChannel {
 
         var errorDescription: String? {
             switch self {
-            case .closed: return "The connection to the other device was lost."
-            case .invalidMessage: return "The other device sent something Warren doesn't understand. Update Warren on both devices."
+            case .closed: return String(localized: "The connection to the other device was lost.")
+            case .invalidMessage: return String(localized: "The other device sent something Warren doesn't understand. Update Warren on both devices.")
             }
         }
     }

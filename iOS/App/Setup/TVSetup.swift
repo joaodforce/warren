@@ -101,6 +101,7 @@ struct TVSetupView: View {
                 }
             }
         }
+        .tint(Theme.accent)
         .interactiveDismissDisabled(isSending)
         .sheet(item: $addMode) { source in
             AddTunnelView(source: source, destination: session.deviceName, notice: session.isConnected || confirmation != nil ? nil : TVSetupSession.lostConnection) { name, config, syncs in
@@ -111,44 +112,49 @@ struct TVSetupView: View {
 
     private var choices: some View {
         List {
-            if !session.isConnected {
-                Label(TVSetupSession.lostConnection, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
-            }
-            Section("Add a New Tunnel") {
-                Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
-                Button { addMode = .file } label: { Label("Import .conf File", systemImage: "doc") }
-                Button { addMode = .paste } label: { Label("Paste Config", systemImage: "doc.on.clipboard") }
-            }
-            if !store.tunnels.isEmpty {
-                Section {
-                    ForEach(store.tunnels) { tunnel in
-                        Button { Task { await send(tunnel) } } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(tunnel.name)
-                                Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
+            Group {
+                if !session.isConnected {
+                    Label(TVSetupSession.lostConnection, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
+                }
+                Section("Add a New Tunnel") {
+                    Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
+                    Button { addMode = .file } label: { Label("Import .conf File", systemImage: "doc") }
+                    Button { addMode = .paste } label: { Label("Paste Config", systemImage: "doc.on.clipboard") }
+                }
+                if !store.tunnels.isEmpty {
+                    Section {
+                        ForEach(store.tunnels) { tunnel in
+                            Button { Task { await send(tunnel) } } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(tunnel.name)
+                                    Text(tunnel.server).font(.caption).foregroundStyle(.secondary)
+                                }
                             }
                         }
+                    } header: {
+                        Text("Send a Tunnel from This iPhone")
+                    } footer: {
+                        Text("Most VPN servers expect one device per config, so only connect one of them at a time.")
                     }
-                } header: {
-                    Text("Send a Tunnel from This iPhone")
-                } footer: {
-                    Text("Most VPN servers expect one device per config, so only connect one of them at a time.")
                 }
-            }
-            if isSending {
-                HStack(spacing: 12) {
-                    ProgressView()
-                    Text("Sending… If the TV asks to allow VPN configurations, choose Allow.")
+                if isSending {
+                    HStack(spacing: 12) {
+                        ProgressView()
+                        Text("Sending… If the TV asks to allow VPN configurations, choose Allow.")
+                    }
                 }
+                if let error { Text(error).foregroundStyle(.red) }
             }
-            if let error { Text(error).foregroundStyle(.red) }
+            .listRowBackground(Theme.card)
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
         .disabled(isSending)
     }
 
     private func send(_ tunnel: Tunnel) async {
         guard let config = tunnel.wgQuickConfig else {
-            error = "Couldn't read \(tunnel.name) from the keychain."
+            error = String(localized: "Couldn't read \(tunnel.name) from the keychain.")
             return
         }
         isSending = true

@@ -1,0 +1,28 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warren uses the camera to scan WireGuard QR codes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Warren usa a câmera para escanear QR codes do WireGuard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warren usa la cámara para escanear códigos QR de WireGuard."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

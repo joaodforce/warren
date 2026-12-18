@@ -10,6 +10,7 @@ struct WarrenApp: App {
         WindowGroup {
             TunnelListView()
                 .environmentObject(store)
+                .preferredColorScheme(.dark)
                 #if DEBUG
                 .task { await DebugTestHook.run(store: store) }
                 #endif

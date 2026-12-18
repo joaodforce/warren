@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-import CoreImage.CIFilterBuiltins
 import DeviceDiscoveryUI
 import Network
 import SwiftUI
@@ -50,10 +49,7 @@ struct SetupMenuView: View {
                 }
             }
         }
-        .background {
-            LinearGradient(colors: [Color(red: 0.09, green: 0.20, blue: 0.29), Color(red: 0.04, green: 0.09, blue: 0.15)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-        }
+        .background { Theme.background }
         .preferredColorScheme(.dark)
         #if DEBUG
         .onAppear {
@@ -65,8 +61,8 @@ struct SetupMenuView: View {
 }
 
 private struct SetupCard: View {
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
     let symbol: String
     let action: () -> Void
 
@@ -104,7 +100,7 @@ struct TunnelAddedView: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 120))
                 .foregroundStyle(.green)
-            Text("\(tunnel?.name ?? "Your tunnel") is ready").font(.title2.bold())
+            Text("\(tunnel?.name ?? String(localized: "Your tunnel")) is ready").font(.title2.bold())
             Text(tunnel?.isSynced == false ? "It stays on this Apple TV and doesn't sync with iCloud." : "It also syncs to your other devices through iCloud.").foregroundStyle(.secondary)
             HStack(spacing: 32) {
                 Button("Connect Now") {
@@ -121,11 +117,11 @@ struct TunnelAddedView: View {
 /// A QR code that always shows what it contains, so people can see where it leads.
 struct LabeledQRCode: View {
     let content: String
-    var note: String?
+    var note: LocalizedStringKey?
 
     var body: some View {
         VStack(spacing: 16) {
-            if let image = Self.image(for: content) {
+            if let image = QRCode.image(for: content) {
                 Image(decorative: image, scale: 1)
                     .interpolation(.none)
                     .resizable()
@@ -147,14 +143,6 @@ struct LabeledQRCode: View {
                     .multilineTextAlignment(.center)
             }
         }
-    }
-
-    private static func image(for content: String) -> CGImage? {
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(content.utf8)
-        filter.correctionLevel = "M"
-        guard let output = filter.outputImage else { return nil }
-        return CIContext().createCGImage(output, from: output.extent)
     }
 }
 
@@ -179,7 +167,7 @@ struct WebSetupView: View {
                 case .ready(let address):
                     instructions(address: address)
                 case .timedOut:
-                    retry("The web page closed after 10 minutes.")
+                    retry(String(localized: "The web page closed after 10 minutes."))
                 case .failed(let message):
                     retry(message)
                 }
@@ -233,7 +221,7 @@ struct WebSetupView: View {
         .focusable()
     }
 
-    private func step(_ number: Int, _ text: String, value: String?) -> some View {
+    private func step(_ number: Int, _ text: LocalizedStringKey, value: String?) -> some View {
         HStack(alignment: .top, spacing: 24) {
             Text("\(number)").font(.headline).frame(width: 56, height: 56).background(.quaternary, in: Circle())
             VStack(alignment: .leading, spacing: 8) {

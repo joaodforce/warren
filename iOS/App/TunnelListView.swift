@@ -1,104 +1,153 @@
 // SPDX-License-Identifier: MIT
 
+import NetworkExtension
 import SwiftUI
 
 struct TunnelListView: View {
     @EnvironmentObject private var store: TunnelStore
-
     @EnvironmentObject private var tvSetup: TVSetupReceiver
+
+    @State private var path: [UUID] = []
     @State private var addMode: AddTunnelView.Source?
     @State private var isImportingFile = false
-    @State private var tunnelToDelete: Tunnel?
-    @State private var tunnelToUnsync: Tunnel?
+    @State private var isShowingAbout = false
+
+    private var isPreviewingWelcome: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] == "welcome"
+        #else
+        false
+        #endif
+    }
+
+    private var activeTunnel: Tunnel? { store.tunnels.first { $0.status.isActive } }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(store.tunnels) { tunnel in
-                        TunnelRow(tunnel: tunnel) {
-                            Task { await store.toggle(tunnel) }
-                        }
-                        .contextMenu {
-                            if tunnel.isSynced {
-                                Button { tunnelToUnsync = tunnel } label: { Label("Stop Syncing with iCloud", systemImage: "icloud.slash") }
-                            } else {
-                                Button { Task { await store.setSynced(tunnel, true) } } label: { Label("Sync with iCloud", systemImage: "icloud") }
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(spacing: 20) {
+                    if store.tunnels.isEmpty || isPreviewingWelcome {
+                        welcome
+                    } else {
+                        header
+                        VStack(spacing: 12) {
+                            ForEach(store.tunnels) { tunnel in
+                                TunnelCard(tunnel: tunnel) {
+                                    Task { await store.toggle(tunnel) }
+                                }
                             }
-                            Button(role: .destructive) { tunnelToDelete = tunnel } label: { Label("Delete", systemImage: "trash") }
                         }
-                        .swipeActions {
-                            Button("Delete", role: .destructive) { tunnelToDelete = tunnel }
-                        }
+                        Text("Tap a tunnel to see its details, stop syncing it or delete it.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-                } footer: {
                     if let iCloudStatus = store.iCloudStatus {
                         Label(iCloudStatus, systemImage: "icloud")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
-            .overlay {
-                if store.tunnels.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Tunnels", image: "Logo")
-                    } description: {
-                        Text("Add a WireGuard tunnel by pasting a config, opening a .conf file or scanning a QR code. It shows up on your Apple TV too.")
-                    }
-                }
-            }
-            .navigationTitle("Warren")
+            .background(Theme.background)
+            .refreshable { await store.reload() }
+            .navigationTitle(Text(verbatim: "Warren"))
+            .navigationDestination(for: UUID.self) { TunnelDetailView(tunnelID: $0) }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { isShowingAbout = true } label: { Label("About", systemImage: "info.circle") }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
-                        Button { isImportingFile = true } label: { Label("Import .conf File", systemImage: "doc") }
-                        Button { addMode = .paste } label: { Label("Paste Config", systemImage: "doc.on.clipboard") }
+                        addButtons
                     } label: {
                         Label("Add Tunnel", systemImage: "plus")
                     }
                 }
             }
-            .fileImporter(isPresented: $isImportingFile, allowedContentTypes: AddTunnelView.confTypes) { result in
-                importFile(result)
-            }
-            .sheet(item: $addMode) { source in
-                AddTunnelView(source: source)
-            }
-            .refreshable { await store.reload() }
-            .alert(
-                "Delete \(tunnelToDelete?.name ?? "tunnel")?",
-                isPresented: Binding(get: { tunnelToDelete != nil }, set: { if !$0 { tunnelToDelete = nil } })
-            ) {
-                Button("Delete", role: .destructive) {
-                    if let tunnel = tunnelToDelete { Task { await store.delete(tunnel) } }
-                    tunnelToDelete = nil
-                }
-                Button("Cancel", role: .cancel) { tunnelToDelete = nil }
-            } message: {
-                Text(tunnelToDelete?.isSynced == false ? "It's only on this device." : "It's also removed from iCloud and your other devices.")
-            }
-            .alert(
-                "Stop syncing \(tunnelToUnsync?.name ?? "tunnel")?",
-                isPresented: Binding(get: { tunnelToUnsync != nil }, set: { if !$0 { tunnelToUnsync = nil } })
-            ) {
-                Button("Stop Syncing", role: .destructive) {
-                    if let tunnel = tunnelToUnsync { Task { await store.setSynced(tunnel, false) } }
-                    tunnelToUnsync = nil
-                }
-                Button("Cancel", role: .cancel) { tunnelToUnsync = nil }
-            } message: {
-                Text("It stays on this device, and is removed from iCloud and your other devices.")
-            }
-            .alert(
-                "Something went wrong",
-                // An alert can't show over another screen, and trying to would close that screen.
-                isPresented: Binding(get: { store.lastError != nil && addMode == nil && tvSetup.session == nil }, set: { if !$0 { store.lastError = nil } })
-            ) {
-                Button("OK", role: .cancel) { store.lastError = nil }
-            } message: {
-                Text(store.lastError ?? "")
+        }
+        .tint(Theme.accent)
+        .fileImporter(isPresented: $isImportingFile, allowedContentTypes: AddTunnelView.confTypes) { result in
+            importFile(result)
+        }
+        .sheet(item: $addMode) { source in
+            AddTunnelView(source: source)
+        }
+        .sheet(isPresented: $isShowingAbout) { AboutView() }
+        .alert(
+            "Something went wrong",
+            // An alert can't show over another screen, and trying to would close that screen.
+            isPresented: Binding(
+                get: { store.lastError != nil && addMode == nil && !isShowingAbout && tvSetup.session == nil },
+                set: { if !$0 { store.lastError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { store.lastError = nil }
+        } message: {
+            Text(store.lastError ?? "")
+        }
+        #if DEBUG
+        .task {
+            // Opens a screen from the Mac: see TESTING.md.
+            switch ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] {
+            case "about": isShowingAbout = true
+            case "add": addMode = .prefilled(name: "", config: "")
+            case "detail":
+                await store.reload()
+                let name = ProcessInfo.processInfo.environment["WARREN_TEST_NAME"]
+                if let tunnel = store.tunnels.first(where: { $0.name == name }) ?? store.tunnels.first { path = [tunnel.id] }
+            default: break
             }
         }
+        #endif
+    }
+
+    @ViewBuilder private var addButtons: some View {
+        Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
+        Button { isImportingFile = true } label: { Label("Import .conf File", systemImage: "doc") }
+        Button { addMode = .paste } label: { Label("Paste Config", systemImage: "doc.on.clipboard") }
+    }
+
+    private var header: some View {
+        HStack(spacing: 16) {
+            StatusOrb(status: activeTunnel?.status ?? .disconnected, size: 56)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(activeTunnel?.status.label ?? NEVPNStatus.disconnected.label)
+                    .font(.title3.bold())
+                if let activeTunnel {
+                    Text(verbatim: activeTunnel.name).foregroundStyle(.secondary)
+                } else {
+                    Text("Turn on a tunnel to connect.").foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var welcome: some View {
+        VStack(spacing: 16) {
+            Image("Logo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 128, height: 128)
+                .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+                .shadow(color: Theme.glow.opacity(0.35), radius: 28)
+                .accessibilityHidden(true)
+            Text("Add your first tunnel").font(.title2.bold())
+            Text("You need a WireGuard config from your VPN server. Scan it as a QR code, open it as a file, or paste it. It can sync to your Apple TV too.")
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            VStack(spacing: 12) { addButtons }
+                .buttonStyle(WideButtonStyle())
+                .padding(.top, 8)
+        }
+        .padding(.top, 40)
     }
 
     private func importFile(_ result: Result<URL, Error>) {
@@ -106,30 +155,85 @@ struct TunnelListView: View {
             let file = try AddTunnelView.readConfig(at: result.get())
             addMode = .prefilled(name: file.name, config: file.config)
         } catch {
-            store.lastError = "Couldn't read that file: \(error.localizedDescription)"
+            store.lastError = String(localized: "Couldn't read that file: \(error.localizedDescription)")
         }
     }
 }
 
-private struct TunnelRow: View {
+private struct WideButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// A tunnel in the list. The switch connects it, the rest of the card opens its details.
+private struct TunnelCard: View {
     let tunnel: Tunnel
     let toggle: () -> Void
 
+    @EnvironmentObject private var store: TunnelStore
+
     var body: some View {
-        Toggle(isOn: Binding(get: { tunnel.status.isActive }, set: { _ in toggle() })) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Text(tunnel.name).font(.headline)
-                    if !tunnel.isSynced {
-                        Label("This device only", systemImage: "icloud.slash")
-                            .font(.caption2)
+        HStack(spacing: 12) {
+            NavigationLink(value: tunnel.id) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: tunnel.name)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(verbatim: tunnel.server)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
+                        if tunnel.isSynced {
+                            badge("Synced", systemImage: "icloud")
+                        } else {
+                            badge("This device only", systemImage: "icloud.slash")
+                        }
                     }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
                 }
-                Text(tunnel.status == .disconnected ? tunnel.server : tunnel.status.label)
-                    .font(.caption)
-                    .foregroundStyle(tunnel.status == .connected ? .green : .secondary)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Toggle(isOn: Binding(get: { tunnel.status.isActive }, set: { _ in toggle() })) {
+                Text("Connect \(tunnel.name)")
+            }
+            .labelsHidden()
+            .tint(Theme.hill)
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contextMenu {
+            // Shortcuts. The same options are on the tunnel's own page.
+            if !tunnel.isSynced {
+                Button { Task { await store.setSynced(tunnel, true) } } label: { Label("Sync with iCloud", systemImage: "icloud") }
+            }
+            Button { toggle() } label: {
+                Label(tunnel.status.isActive ? "Disconnect" : "Connect", systemImage: "power")
             }
         }
+        .overlay {
+            if tunnel.status.isActive {
+                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.glow, lineWidth: 1.5)
+            }
+        }
+    }
+
+    private func badge(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(.primary.opacity(0.08), in: Capsule())
+            .padding(.top, 2)
     }
 }

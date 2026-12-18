@@ -97,7 +97,7 @@ final class WebSetupServer: ObservableObject {
         case .ready:
             guard let ip = Self.localIPv4Address(), let port = listener?.port else {
                 stop()
-                state = .failed("This Apple TV isn't connected to a local network.")
+                state = .failed(String(localized: "This Apple TV isn't connected to a local network."))
                 return
             }
             state = .ready(address: "http://\(ip):\(port.rawValue)")
@@ -179,8 +179,9 @@ final class WebSetupServer: ObservableObject {
             send(status: "200 OK", type: "text/html; charset=utf-8", body: page, on: connection)
 
         case ("POST", "/tunnel"):
-            let (ok, message) = await addTunnel(from: request.body)
-            let body = (try? JSONSerialization.data(withJSONObject: ["ok": ok, "message": message])) ?? Data()
+            let (ok, code, message) = await addTunnel(from: request.body)
+            // The page shows the code in the browser's language, and falls back to the message.
+            let body = (try? JSONSerialization.data(withJSONObject: ["ok": ok, "code": code, "message": message])) ?? Data()
             send(status: ok ? "200 OK" : "422 Unprocessable Content", type: "application/json", body: body, on: connection)
 
         default:
@@ -188,19 +189,26 @@ final class WebSetupServer: ObservableObject {
         }
     }
 
-    private func addTunnel(from body: Data) async -> (ok: Bool, message: String) {
+    private func addTunnel(from body: Data) async -> (ok: Bool, code: String, message: String) {
         guard let sealed = Data(base64Encoded: body), let message = try? code.open(sealed) else {
             log.info("Rejected a tunnel that wasn't encrypted with the current code")
-            return (false, "That code doesn't match the one on the TV.")
+            return (false, "wrongCode", String(localized: "That code doesn't match the one on the TV."))
         }
-        guard !isSaving, let onTunnel else { return (false, "The TV is busy. Try again in a moment.") }
+        guard !isSaving, let onTunnel else { return (false, "busy", String(localized: "The TV is busy. Try again in a moment.")) }
         isSaving = true
         defer { isSaving = false }
         do {
             try await onTunnel(message.name, message.config, message.syncs ?? true)
-            return (true, "Done! The tunnel is on your Apple TV.")
+            return (true, "added", String(localized: "Done! The tunnel is on your Apple TV."))
         } catch {
-            return (false, error.localizedDescription)
+            let code: String
+            switch error as? AddTunnelError {
+            case .missingName: code = "missingName"
+            case .duplicateName: code = "duplicateName"
+            case .invalidConfig: code = "invalidConfig"
+            case nil: code = "other"
+            }
+            return (false, code, error.localizedDescription)
         }
     }
 

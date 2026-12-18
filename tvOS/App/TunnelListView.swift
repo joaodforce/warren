@@ -7,8 +7,8 @@ struct TunnelListView: View {
     @EnvironmentObject private var store: TunnelStore
     @StateObject private var phoneSetup = PhoneSetupSession()
     @State private var isAdding = false
-    @State private var tunnelToDelete: Tunnel?
-    @State private var tunnelToUnsync: Tunnel?
+    @State private var isShowingAbout = false
+    @State private var openTunnel: UUID?
 
     var body: some View {
         NavigationStack {
@@ -21,7 +21,7 @@ struct TunnelListView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 48, style: .continuous))
                     Text("Warren")
                         .font(.title2.bold())
-                    Text("Select a tunnel to connect or disconnect. Press and hold for more options.")
+                    Text("Select a tunnel to connect or disconnect. The button beside it has more options.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -33,43 +33,53 @@ struct TunnelListView: View {
                 }
                 .frame(width: 420)
 
-                List {
-                    Section {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
                         ForEach(store.tunnels) { tunnel in
-                            TunnelRow(tunnel: tunnel) {
-                                Task { await store.toggle(tunnel) }
-                            }
-                            .contextMenu {
-                                if tunnel.isSynced {
-                                    Button("Stop Syncing with iCloud") { tunnelToUnsync = tunnel }
-                                } else {
-                                    Button("Sync with iCloud") { Task { await store.setSynced(tunnel, true) } }
+                            HStack(spacing: 24) {
+                                TunnelRow(tunnel: tunnel) {
+                                    Task { await store.toggle(tunnel) }
                                 }
-                                Button("Delete", role: .destructive) { tunnelToDelete = tunnel }
+                                .contextMenu {
+                                    Button("Options") { openTunnel = tunnel.id }
+                                }
+                                Button { openTunnel = tunnel.id } label: {
+                                    Image(systemName: "ellipsis")
+                                        .frame(width: 88, height: 104)
+                                }
+                                .buttonStyle(.card)
+                                .accessibilityLabel("Options for \(tunnel.name)")
                             }
                         }
                         if store.tunnels.isEmpty {
                             Text("No tunnels yet. Add one here, or add it in Warren on your iPhone and it appears here through iCloud.")
                                 .foregroundStyle(.secondary)
                         }
-                    }
-                    Section {
-                        Button {
-                            isAdding = true
-                        } label: {
-                            Label("Add Tunnel", systemImage: "plus")
+                        HStack(spacing: 24) {
+                            Button { isAdding = true } label: { Label("Add Tunnel", systemImage: "plus") }
+                            Button { isShowingAbout = true } label: { Label("About Warren", systemImage: "info.circle") }
                         }
+                        .padding(.top, 16)
                     }
+                    .padding(.vertical, 24)
                 }
-                // The focused row grows past the list's edges. Let it, but still hide
-                // rows that scroll above or below the list.
+                // The focused card grows past the list's edges. Let it, but still hide
+                // cards that scroll above or below the list.
                 .scrollClipDisabled()
                 .mask(Rectangle().padding(.horizontal, -80).padding(.vertical, -16))
             }
             .padding(.horizontal, 80)
+            .background { Theme.background }
             .navigationTitle("Tunnels")
             #if DEBUG
-            .onAppear { if ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] != nil { isAdding = true } }
+            .onAppear { 
+                switch ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] {
+                case nil: break
+                case "about": isShowingAbout = true
+                case "detail": Task { await store.reload(); openTunnel = store.tunnels.first?.id }
+                default: isAdding = true
+                }
+            }
             #endif
             .onAppear {
                 phoneSetup.save = { id, name, config, syncs in
@@ -82,36 +92,22 @@ struct TunnelListView: View {
                 }
                 #endif
             }
+            .fullScreenCover(isPresented: Binding(get: { openTunnel != nil }, set: { if !$0 { openTunnel = nil } })) {
+                if let openTunnel {
+                    TunnelOptionsView(tunnelID: openTunnel, close: { self.openTunnel = nil })
+                }
+            }
+            .fullScreenCover(isPresented: $isShowingAbout) {
+                AboutView(close: { isShowingAbout = false })
+            }
             .fullScreenCover(isPresented: $isAdding) {
                 SetupMenuView()
                     .environmentObject(phoneSetup)
             }
             .alert(
-                "Delete \(tunnelToDelete?.name ?? "tunnel")?",
-                isPresented: Binding(get: { tunnelToDelete != nil }, set: { if !$0 { tunnelToDelete = nil } })
-            ) {
-                Button("Delete", role: .destructive) {
-                    if let tunnel = tunnelToDelete { Task { await store.delete(tunnel) } }
-                    tunnelToDelete = nil
-                }
-                Button("Cancel", role: .cancel) { tunnelToDelete = nil }
-            }
-            .alert(
-                "Stop syncing \(tunnelToUnsync?.name ?? "tunnel")?",
-                isPresented: Binding(get: { tunnelToUnsync != nil }, set: { if !$0 { tunnelToUnsync = nil } })
-            ) {
-                Button("Stop Syncing", role: .destructive) {
-                    if let tunnel = tunnelToUnsync { Task { await store.setSynced(tunnel, false) } }
-                    tunnelToUnsync = nil
-                }
-                Button("Cancel", role: .cancel) { tunnelToUnsync = nil }
-            } message: {
-                Text("It stays on this device, and is removed from iCloud and your other devices.")
-            }
-            .alert(
                 "Something went wrong",
                 // An alert can't show over another screen, and trying to would close that screen.
-                isPresented: Binding(get: { store.lastError != nil && !isAdding }, set: { if !$0 { store.lastError = nil } })
+                isPresented: Binding(get: { store.lastError != nil && !isAdding && !isShowingAbout && openTunnel == nil }, set: { if !$0 { store.lastError = nil } })
             ) {
                 Button("OK", role: .cancel) { store.lastError = nil }
             } message: {
@@ -151,6 +147,9 @@ private struct TunnelRow: View {
                 Image(systemName: tunnel.status.isActive ? "stop.circle" : "play.circle")
                     .font(.title3)
             }
+            .padding(.horizontal, 32)
+            .frame(maxWidth: .infinity, minHeight: 104)
         }
+        .buttonStyle(.card)
     }
 }

@@ -107,6 +107,12 @@ final class TunnelSync: CKSyncEngineDelegate, @unchecked Sendable {
             }
             for deletion in changes.deletions {
                 remember(nil, for: deletion.recordID)
+                // A tunnel that's waiting to upload was changed here since, for example by turning
+                // its sync off and on again. The deletion is older news, so the upload wins.
+                if syncEngine.state.pendingRecordZoneChanges.contains(.saveRecord(deletion.recordID)) {
+                    log.notice("Ignoring the deletion of a tunnel that's waiting to upload")
+                    continue
+                }
                 if let id = UUID(uuidString: deletion.recordID.recordName) {
                     await store?.applyRemoteDeletion(id: id)
                 }
@@ -217,10 +223,10 @@ final class TunnelSync: CKSyncEngineDelegate, @unchecked Sendable {
     private func refreshAccountStatus() async {
         let status: String
         switch try? await container.accountStatus() {
-        case .available: status = "Syncing with iCloud"
-        case .noAccount: status = "Sign in to iCloud to sync tunnels"
-        case .restricted, .temporarilyUnavailable: status = "iCloud is unavailable right now"
-        default: status = "iCloud sync is off"
+        case .available: status = String(localized: "Syncing with iCloud")
+        case .noAccount: status = String(localized: "Sign in to iCloud to sync tunnels")
+        case .restricted, .temporarilyUnavailable: status = String(localized: "iCloud is unavailable right now")
+        default: status = String(localized: "iCloud sync is off")
         }
         await store?.setICloudStatus(status)
     }

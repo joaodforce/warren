@@ -65,6 +65,7 @@ struct AddTunnelView: View {
                 }
             }
         }
+        .tint(Theme.accent)
         .onAppear(perform: start)
         .fileImporter(isPresented: $isImportingFile, allowedContentTypes: Self.confTypes) { result in
             do {
@@ -79,60 +80,66 @@ struct AddTunnelView: View {
 
     private var form: some View {
         Form {
-            if let notice {
+            Group {
+                if let notice {
+                    Section {
+                        Label(notice, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
+                    }
+                }
+                Section("Name") {
+                    TextField("For example Home or Office", text: $name)
+                        .textInputAutocapitalization(.words)
+                }
                 Section {
-                    Label(notice, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
+                    TextEditor(text: $config)
+                        .font(.system(.footnote, design: .monospaced))
+                        .scrollContentBackground(.hidden)
+                        .frame(minHeight: 220)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    Button {
+                        if let pasted = UIPasteboard.general.string { config = pasted }
+                    } label: {
+                        Label("Paste from Clipboard", systemImage: "doc.on.clipboard")
+                    }
+                    Button {
+                        isScanning = true
+                    } label: {
+                        Label("Scan QR Code", systemImage: "qrcode.viewfinder")
+                    }
+                    Button {
+                        isImportingFile = true
+                    } label: {
+                        Label("Import .conf File", systemImage: "doc")
+                    }
+                } header: {
+                    Text("WireGuard Config")
+                } footer: {
+                    if let destination {
+                        Text("The [Interface] and [Peer] sections of a .conf file. It goes straight to \(destination).")
+                    } else {
+                        Text("The [Interface] and [Peer] sections of a .conf file.")
+                    }
                 }
-            }
-            Section("Name") {
-                TextField("For example Home or Office", text: $name)
-                    .textInputAutocapitalization(.words)
-            }
-            Section {
-                TextEditor(text: $config)
-                    .font(.system(.footnote, design: .monospaced))
-                    .frame(minHeight: 220)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                Button {
-                    if let pasted = UIPasteboard.general.string { config = pasted }
-                } label: {
-                    Label("Paste from Clipboard", systemImage: "doc.on.clipboard")
-                }
-                Button {
-                    isScanning = true
-                } label: {
-                    Label("Scan QR Code", systemImage: "qrcode.viewfinder")
-                }
-                Button {
-                    isImportingFile = true
-                } label: {
-                    Label("Import .conf File", systemImage: "doc")
-                }
-            } header: {
-                Text("WireGuard Config")
-            } footer: {
-                if let destination {
-                    Text("The [Interface] and [Peer] sections of a .conf file. It goes straight to \(destination).")
-                } else {
-                    Text("The [Interface] and [Peer] sections of a .conf file.")
-                }
-            }
-            Section {
-                Toggle("Sync with iCloud", isOn: $syncs)
-            } footer: {
-                if syncs {
-                    Text("It appears in Warren on all your devices, including your Apple TV.")
-                } else {
-                    Text("It stays on \(destination ?? "this \(UIDevice.current.model)").")
-                }
-            }
-            if let error {
                 Section {
-                    Text(error).foregroundStyle(.red)
+                    Toggle("Sync with iCloud", isOn: $syncs).tint(Theme.hill)
+                } footer: {
+                    if syncs {
+                        Text("It appears in Warren on all your devices, including your Apple TV.")
+                    } else {
+                        Text("It stays on \(destination ?? String(localized: "this device")).")
+                    }
+                }
+                if let error {
+                    Section {
+                        Text(error).foregroundStyle(.red)
+                    }
                 }
             }
+            .listRowBackground(Theme.card)
         }
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
     }
 
     private func start() {
