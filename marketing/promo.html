@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT
+     One App Store image. render.py opens this with the text, device and screenshot in the address. -->
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:100vw;height:100vh;overflow:hidden}
+body{--u:calc(100vw / 1000);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;
+  background:radial-gradient(60% 55% at var(--gx,78%) var(--gy,60%),rgba(255,181,71,.20),transparent 70%),linear-gradient(#1d4767,#0b1826)}
+.stars{position:absolute;inset:0;width:100%;height:100%}
+.text{position:absolute}
+.brand{display:flex;align-items:center;font-weight:700}
+.brand img{display:block}
+h1{font-weight:800;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
+p{color:#c3d3df;line-height:1.35;text-wrap:balance}
+.tag{display:inline-block;background:#ffb547;color:#2a1600;font-weight:700;border-radius:999px;white-space:nowrap}
+.device{position:absolute}
+.device img{display:block;width:100%}
+
+/* Wide: Apple TV and Mac. Text on the left, device on the right. */
+.wide .text{left:calc(58*var(--u));top:0;bottom:0;width:calc(330*var(--u));display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.wide .brand{gap:calc(12*var(--u));font-size:calc(24*var(--u));margin-bottom:calc(30*var(--u))}
+.wide .brand img{width:calc(46*var(--u))}
+.wide h1{font-size:calc(50*var(--u))}
+.wide p{font-size:calc(21*var(--u));margin-top:calc(18*var(--u))}
+.wide .tag{font-size:calc(17*var(--u));padding:calc(8*var(--u)) calc(17*var(--u));margin-top:calc(26*var(--u))}
+.tv .device{left:calc(424*var(--u));width:calc(530*var(--u));top:50%;transform:translateY(-53%)}
+.tv .screen{border:calc(6*var(--u)) solid #05090d;border-radius:calc(11*var(--u));overflow:hidden;box-shadow:0 0 0 calc(1*var(--u)) #47637a,0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.5)}
+.tv .device::after{content:"";display:block;width:34%;height:calc(7*var(--u));margin:calc(16*var(--u)) auto 0;border-radius:99px;background:#32495b}
+.mac .device{left:calc(410*var(--u));width:calc(550*var(--u));top:50%;transform:translateY(-50%)}
+.mac .screen{border-radius:calc(9*var(--u));overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.5)}
+
+/* Tall: iPhone and iPad. Text on top, device below, running off the bottom edge. */
+.tall .stars{display:none}
+.tall .text{top:calc(80*var(--u));left:calc(70*var(--u));right:calc(70*var(--u));text-align:center}
+.tall .brand{justify-content:center;gap:calc(20*var(--u));font-size:calc(46*var(--u));margin-bottom:calc(40*var(--u))}
+.tall .brand img{width:calc(84*var(--u))}
+.tall h1{font-size:calc(94*var(--u))}
+.tall p{font-size:calc(42*var(--u));margin-top:calc(28*var(--u))}
+.tall .tag{font-size:calc(34*var(--u));padding:calc(15*var(--u)) calc(34*var(--u));margin-top:calc(34*var(--u))}
+.tall .device{left:50%;transform:translateX(-50%)}
+.tall .screen{overflow:hidden;background:#05090d;box-shadow:0 0 0 calc(3*var(--u)) #47637a,0 calc(40*var(--u)) calc(110*var(--u)) rgba(0,0,0,.55)}
+.iphone .device{width:calc(730*var(--u));top:calc(640*var(--u))}
+.iphone .screen{padding:calc(17*var(--u));border-radius:calc(118*var(--u))}
+.iphone .screen img{border-radius:calc(102*var(--u))}
+.ipad h1{font-size:calc(72*var(--u))}
+.ipad p{font-size:calc(34*var(--u));margin-top:calc(20*var(--u))}
+.ipad .brand{font-size:calc(38*var(--u));margin-bottom:calc(28*var(--u))}
+.ipad .brand img{width:calc(68*var(--u))}
+.ipad .tag{font-size:calc(27*var(--u));margin-top:calc(26*var(--u));padding:calc(12*var(--u)) calc(27*var(--u))}
+.ipad .text{top:calc(64*var(--u))}
+.ipad .device{width:calc(740*var(--u));top:calc(440*var(--u))}
+.ipad .screen{padding:calc(22*var(--u));border-radius:calc(46*var(--u))}
+.ipad .screen img{border-radius:calc(26*var(--u))}
+</style></head>
+<body>
+<svg class="stars" preserveAspectRatio="xMidYMin slice" viewBox="0 0 1000 560" fill="#FFB547" stroke="#FFB547"><g opacity=".35"><path d="M60 78 L250 34 L470 70 L700 28 L940 84" fill="none" stroke-width="1.5" opacity=".6"/><g stroke="none"><circle cx="60" cy="78" r="3.5"/><circle cx="250" cy="34" r="4.5"/><circle cx="470" cy="70" r="3.5"/><circle cx="700" cy="28" r="4.5"/><circle cx="940" cy="84" r="3.5"/></g></g></svg>
+<div class="text"><div class="brand"><img src="../assets/warren-icon.svg" alt="">Warren</div><h1></h1><p></p><span class="tag"></span></div>
+<div class="device"><div class="screen"><img alt=""></div></div>
+<script>
+const q = new URLSearchParams(location.search), d = q.get("device");
+document.body.className = d + " " + (d === "tv" || d === "mac" ? "wide" : "tall");
+document.querySelector("h1").textContent = q.get("title");
+document.querySelector("p").textContent = q.get("text");
+const tag = document.querySelector(".tag");
+if (q.get("tag")) tag.textContent = q.get("tag"); else tag.remove();
+document.querySelector(".screen img").src = q.get("shot");
+</script>
+</body></html>

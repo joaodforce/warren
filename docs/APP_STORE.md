@@ -227,7 +227,13 @@ At least one, up to ten, per size and language ([Apple][shots]).
 | Apple TV | 3840 × 2160 or 1920 × 1080 | Yes |
 | Mac | 2880 × 1800, 2560 × 1600, 1440 × 900 or 1280 × 800 | Yes |
 
-Debug builds show made-up tunnels when started with `WARREN_TEST_DEMO=1`: see `TESTING.md`.
+The images to upload have a headline beside the app, and are made from plain screenshots:
+
+```sh
+python3 marketing/render.py ~/Projects/Warren-screens/store
+```
+
+Debug builds show made-up tunnels for the plain ones when started with `WARREN_TEST_DEMO=1`: see `TESTING.md`. Guideline 2.3.7 says screenshots shouldn't include prices, so the images say "Free and open source", which is the license, and never "$0" or "free app".
 
 ## iCloud
 
