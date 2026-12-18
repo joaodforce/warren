@@ -45,6 +45,7 @@ struct MainView: View {
         }
         .sheet(item: $commands.addMode) { AddTunnelView(source: $0) }
         .sheet(isPresented: $commands.isShowingAbout) { AboutView() }
+        .privacyOnFirstLaunch()
         .alert(
             "Something went wrong",
             isPresented: Binding(

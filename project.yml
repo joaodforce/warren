@@ -88,6 +88,8 @@ targetTemplates:
 
   # Builds libwg-go.a (wireguard-go) from the WireGuardKit checkout, as the
   # WireGuardKit README describes. Swift packages cannot build Go themselves.
+  # Its Makefile builds for the oldest system Warren supports only if it's told the compiler
+  # flag for that (DEPLOYMENT_TARGET_CLANG_*). Recent Xcode versions no longer pass it.
   WireGuardGoBridge:
     type: ""
     legacy:
@@ -156,6 +158,9 @@ targets:
     settings:
       base:
         SDKROOT: appletvos
+        DEPLOYMENT_TARGET_CLANG_FLAG_NAME: mtvos-version-min
+        "DEPLOYMENT_TARGET_CLANG_FLAG_NAME[sdk=appletvsimulator*]": mtvos-simulator-version-min
+        DEPLOYMENT_TARGET_CLANG_ENV_NAME: TVOS_DEPLOYMENT_TARGET
         SUPPORTED_PLATFORMS: appletvos appletvsimulator
 
   # iOS
@@ -220,6 +225,9 @@ targets:
     settings:
       base:
         SDKROOT: iphoneos
+        DEPLOYMENT_TARGET_CLANG_FLAG_NAME: miphoneos-version-min
+        "DEPLOYMENT_TARGET_CLANG_FLAG_NAME[sdk=iphonesimulator*]": mios-simulator-version-min
+        DEPLOYMENT_TARGET_CLANG_ENV_NAME: IPHONEOS_DEPLOYMENT_TARGET
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
 
   # macOS
@@ -251,6 +259,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.utilities
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: © 2026 João Eduardo
         WarrenAppGroup: $(WARREN_APP_GROUP)
         WarrenKeychainGroup: $(AppIdentifierPrefix)dev.joaodforce.warren
         WarrenICloudContainer: $(WARREN_ICLOUD_CONTAINER)
@@ -286,6 +295,8 @@ targets:
     settings:
       base:
         SDKROOT: macosx
+        DEPLOYMENT_TARGET_CLANG_FLAG_NAME: mmacosx-version-min
+        DEPLOYMENT_TARGET_CLANG_ENV_NAME: MACOSX_DEPLOYMENT_TARGET
         SUPPORTED_PLATFORMS: macosx
 
 schemes:

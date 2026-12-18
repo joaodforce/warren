@@ -1,6 +1,198 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Continue": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        }
+      }
+    },
+    "Nothing is collected": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada é coletado"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se recopila nada"
+          }
+        }
+      }
+    },
+    "Read the Privacy Policy": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler a política de privacidade"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer la política de privacidad"
+          }
+        }
+      }
+    },
+    "Scan to read the privacy policy.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneie para ler a política de privacidade."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea para leer la política de privacidad."
+          }
+        }
+      }
+    },
+    "Setting up an Apple TV from an iPhone or a web page happens on your local network.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A configuração da Apple TV pelo iPhone ou por uma página web acontece na sua rede local."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La configuración del Apple TV desde un iPhone o una página web ocurre en tu red local."
+          }
+        }
+      }
+    },
+    "Setup stays at home": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A configuração fica em casa"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La configuración queda en casa"
+          }
+        }
+      }
+    },
+    "They're saved on this device and, if you choose, in your own private iCloud. We can't see them.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elas ficam salvas neste aparelho e, se você quiser, no seu iCloud privado. Nós não temos acesso a elas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guardan en este dispositivo y, si quieres, en tu iCloud privado. Nosotros no podemos verlas."
+          }
+        }
+      }
+    },
+    "Warren doesn't collect, sell or share any data. It has no analytics, ads or accounts.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Warren não coleta, vende nem compartilha nenhum dado. Não tem análise de uso, anúncios nem contas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warren no recopila, vende ni comparte ningún dato. No tiene análisis de uso, anuncios ni cuentas."
+          }
+        }
+      }
+    },
+    "Warren only connects to the VPN servers you add. Whoever runs a server decides what it records.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Warren só se conecta aos servidores VPN que você adiciona. Quem administra o servidor decide o que ele registra."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warren solo se conecta a los servidores VPN que agregas. Quien administra el servidor decide qué registra."
+          }
+        }
+      }
+    },
+    "Your configs stay yours": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas configurações são só suas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus configuraciones son solo tuyas"
+          }
+        }
+      }
+    },
+    "Your Privacy": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua privacidade"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu privacidad"
+          }
+        }
+      }
+    },
+    "Your VPN, your server": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua VPN, seu servidor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu VPN, tu servidor"
+          }
+        }
+      }
+    },
     "No answer from the server": {
       "localizations": {
         "pt-BR": {

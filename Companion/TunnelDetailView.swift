@@ -46,7 +46,7 @@ struct TunnelDetailView: View {
                         if let hint = tunnel.statusHint {
                             Text(hint).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }
-                        if tunnel.status == .connected, let since = tunnel.manager.connection.connectedDate {
+                        if tunnel.status == .connected, let since = tunnel.connectedSince {
                             Text(since, style: .timer)
                                 .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(.secondary)

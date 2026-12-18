@@ -83,6 +83,7 @@ struct TunnelListView: View {
             AddTunnelView(source: source)
         }
         .sheet(isPresented: $isShowingAbout) { AboutView() }
+        .privacyOnFirstLaunch()
         .alert(
             "Something went wrong",
             // An alert can't show over another screen, and trying to would close that screen.

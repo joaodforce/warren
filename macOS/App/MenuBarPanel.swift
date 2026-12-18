@@ -93,7 +93,7 @@ private struct ConnectionStats: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if let since = tunnel.manager.connection.connectedDate {
+            if let since = tunnel.connectedSince {
                 Text(since, style: .timer)
             }
             if let traffic {

@@ -34,6 +34,11 @@ struct AboutView: View {
                 .listRowBackground(Theme.card)
 
                 Section {
+                    NavigationLink {
+                        PrivacyView()
+                    } label: {
+                        Label("Your Privacy", systemImage: "hand.raised")
+                    }
                     Link(destination: URL(string: AboutInfo.sourceURL)!) {
                         Label("Source Code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                     }

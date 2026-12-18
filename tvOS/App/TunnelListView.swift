@@ -9,6 +9,11 @@ struct TunnelListView: View {
     @State private var isAdding = false
     @State private var isShowingAbout = false
     @State private var openTunnel: UUID?
+    @AppStorage(PrivacyInfo.seenKey) private var hasSeenPrivacy = false
+    private var isShowingPrivacy: Bool { !hasSeenPrivacy && PrivacyInfo.opensOnFirstLaunch }
+    #if DEBUG
+    @State private var isPreviewingPrivacy = ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] == "privacy"
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -76,6 +81,7 @@ struct TunnelListView: View {
                 switch ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] {
                 case nil: break
                 case "about": isShowingAbout = true
+                case "privacy": break
                 case "detail": Task { await store.reload(); openTunnel = store.tunnels.first?.id }
                 default: isAdding = true
                 }
@@ -100,6 +106,15 @@ struct TunnelListView: View {
             .fullScreenCover(isPresented: $isShowingAbout) {
                 AboutView(close: { isShowingAbout = false })
             }
+            // On the first launch, before anything else.
+            .fullScreenCover(isPresented: Binding(get: { isShowingPrivacy }, set: { if !$0 { hasSeenPrivacy = true } })) {
+                PrivacyView(buttonTitle: "Continue", close: { hasSeenPrivacy = true })
+            }
+            #if DEBUG
+            .fullScreenCover(isPresented: $isPreviewingPrivacy) {
+                PrivacyView(buttonTitle: "Continue", close: { isPreviewingPrivacy = false })
+            }
+            #endif
             .fullScreenCover(isPresented: $isAdding) {
                 SetupMenuView()
                     .environmentObject(phoneSetup)
@@ -107,7 +122,7 @@ struct TunnelListView: View {
             .alert(
                 "Something went wrong",
                 // An alert can't show over another screen, and trying to would close that screen.
-                isPresented: Binding(get: { store.lastError != nil && !isAdding && !isShowingAbout && openTunnel == nil }, set: { if !$0 { store.lastError = nil } })
+                isPresented: Binding(get: { store.lastError != nil && !isAdding && !isShowingAbout && !isShowingPrivacy && openTunnel == nil }, set: { if !$0 { store.lastError = nil } })
             ) {
                 Button("OK", role: .cancel) { store.lastError = nil }
             } message: {

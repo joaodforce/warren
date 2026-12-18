@@ -14,8 +14,25 @@ struct Tunnel: Identifiable {
     var id: UUID { tunnelProtocol?.warrenID ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000")! }
     var name: String { manager.localizedDescription ?? String(localized: "Unnamed") }
     var server: String { manager.protocolConfiguration?.serverAddress ?? "" }
-    var status: NEVPNStatus { manager.connection.status }
-    var wgQuickConfig: String? { tunnelProtocol?.wgQuickConfig }
+    var status: NEVPNStatus {
+        #if DEBUG
+        if let demo { return demo.status }
+        #endif
+        return manager.connection.status
+    }
+    var wgQuickConfig: String? {
+        #if DEBUG
+        if let demo { return demo.config }
+        #endif
+        return tunnelProtocol?.wgQuickConfig
+    }
+    /// When the tunnel connected, if it's on.
+    var connectedSince: Date? {
+        #if DEBUG
+        if let demo { return demo.since }
+        #endif
+        return manager.connection.connectedDate
+    }
     /// False for a tunnel that stays on this device.
     var isSynced: Bool { tunnelProtocol?.isSynced ?? true }
 
@@ -35,9 +52,22 @@ struct Tunnel: Identifiable {
         self.manager = manager
     }
 
+    #if DEBUG
+    /// Set on the made-up tunnels in screenshots: see `DemoTunnels`.
+    private var demo: DemoTunnels.State?
+
+    init(manager: NETunnelProviderManager, demo: DemoTunnels.State) {
+        self.manager = manager
+        self.demo = demo
+    }
+    #endif
+
     /// WireGuard's counters since the tunnel connected, from its extension.
     @MainActor
     func stats() async -> TunnelStats? {
+        #if DEBUG
+        if let demo { return demo.status == .connected ? demo.stats : nil }
+        #endif
         guard status == .connected, let session = manager.connection as? NETunnelProviderSession else { return nil }
         let data: Data? = await withCheckedContinuation { continuation in
             do {
@@ -80,6 +110,13 @@ final class TunnelStore: ObservableObject {
     #endif
 
     init(enableSync: Bool = true) {
+        #if DEBUG
+        if DemoTunnels.isOn {
+            tunnels = DemoTunnels.make()
+            iCloudStatus = String(localized: "Syncing with iCloud")
+            return
+        }
+        #endif
         statusObserver = NotificationCenter.default.addObserver(
             forName: .NEVPNStatusDidChange, object: nil, queue: .main
         ) { [weak self] _ in
@@ -151,6 +188,9 @@ final class TunnelStore: ObservableObject {
     /// Loads the tunnels. Reloads run one after another, because overlapping ones can
     /// save the same VPN profile twice and fail with "configuration is stale".
     func reload() async {
+        #if DEBUG
+        if DemoTunnels.isOn { return }
+        #endif
         let previous = reloadTask
         let task = Task {
             await previous?.value
