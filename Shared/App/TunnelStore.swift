@@ -74,6 +74,10 @@ final class TunnelStore: ObservableObject {
     /// Watches each connected tunnel for a server that doesn't answer.
     private var answerWatches: [UUID: (since: Date?, watch: AnswerWatch)] = [:]
     private var watchTask: Task<Void, Never>?
+    #if os(macOS)
+    /// The tunnel waiting for another one to turn off.
+    private var requestedID: UUID?
+    #endif
 
     init(enableSync: Bool = true) {
         statusObserver = NotificationCenter.default.addObserver(
@@ -251,6 +255,13 @@ final class TunnelStore: ObservableObject {
 
     private func connect(_ tunnel: Tunnel) async {
         let manager = tunnel.manager
+        #if os(macOS)
+        requestedID = tunnel.id
+        await disconnectOthers(than: tunnel)
+        // Someone picked another tunnel while this one was waiting.
+        guard requestedID == tunnel.id else { return }
+        requestedID = nil
+        #endif
         do {
             if !manager.isEnabled {
                 manager.isEnabled = true
@@ -262,6 +273,19 @@ final class TunnelStore: ObservableObject {
             lastError = String(localized: "Couldn't connect \(tunnel.name): \(error.localizedDescription)")
         }
     }
+
+    #if os(macOS)
+    /// The Mac allows several tunnels at once, unlike iOS and tvOS. When they cover the same
+    /// addresses only one gets the traffic, so Warren runs one at a time, as the official
+    /// WireGuard app does: it turns the others off, and waits for that before connecting.
+    private func disconnectOthers(than tunnel: Tunnel) async {
+        let others = tunnels.filter { $0.id != tunnel.id && $0.status != .disconnected && $0.status != .invalid }
+        for other in others { other.manager.connection.stopVPNTunnel() }
+        for _ in 0..<50 where others.contains(where: { $0.status != .disconnected && $0.status != .invalid }) {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+    }
+    #endif
 
     func delete(_ tunnel: Tunnel) async {
         let isSynced = tunnel.isSynced
