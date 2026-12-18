@@ -56,8 +56,11 @@ struct TunnelListView: View {
             }
             .padding(.horizontal, 80)
             .navigationTitle("Tunnels")
-            .sheet(isPresented: $isAdding) {
-                AddTunnelView()
+            #if DEBUG
+            .onAppear { if ProcessInfo.processInfo.environment["WARREN_TEST_SCREEN"] != nil { isAdding = true } }
+            #endif
+            .fullScreenCover(isPresented: $isAdding) {
+                SetupMenuView()
             }
             .alert(
                 "Delete \(tunnelToDelete?.name ?? "tunnel")?",

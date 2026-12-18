@@ -17,7 +17,7 @@ The official WireGuard app doesn't run on Apple TV, and the third-party clients 
 1. ✅ **Project setup.** Name, logo, repo, bundle IDs, App Group and iCloud container.
 2. 🚧 **A tunnel on Apple TV.** Port WireGuardKit and the packet tunnel extension to tvOS, with a simple TV interface.
 3. 🚧 **iOS companion with iCloud sync.** Connect on the iPhone itself, and save profiles to your CloudKit private database so they show up on the Apple TV automatically.
-4. **Import fallbacks, then release.** A page served by the TV on your local network, and a QR code sent from your phone. Then TestFlight and the App Store.
+4. 🚧 **Easier setup, then release.** Set up the TV from the iPhone app, or from a web page on your local network. Then TestFlight and the App Store.
 
 ## Building
 
@@ -38,7 +38,7 @@ Warren is one universal app: the tvOS and iOS apps share the bundle ID `dev.joao
 | Folder | What's in it |
 | --- | --- |
 | `Shared/Model` | Tunnel config parsing and the VPN profile format, used by the apps and the tunnel extensions |
-| `Shared/App` | The tunnel store (NETunnelProviderManager) and iCloud sync, used by both apps |
+| `Shared/App` | The tunnel store (NETunnelProviderManager) and iCloud sync, used by both apps, and the messages they exchange during setup |
 | `TunnelExtension` | The packet tunnel provider, built for tvOS and iOS |
 | `tvOS`, `iOS` | Each platform's interface, Info.plist, entitlements and assets |
 
@@ -47,6 +47,16 @@ Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joa
 ### Private keys
 
 A tunnel's config, with its private key, is stored in the device's keychain, where Warren and its tunnel extension can read it. The VPN profile only holds the tunnel's name, server address and ID.
+
+### Adding a tunnel on the TV
+
+The + button offers three ways:
+
+- **Set Up with iPhone** uses Apple's DeviceDiscoveryUI. The TV finds iPhones and iPads on the same network that are signed in to its iCloud account or family, and the two apps talk over a connection the system encrypts. It needs an Apple TV 4K.
+- **Set Up via Local Web Page** serves one page from the TV. The server only runs while that screen is open. It stops after a tunnel is added, or after 10 minutes.
+- **Set Up Manually** is for typing or pasting a config on the TV.
+
+The web page is plain http, because browsers don't trust a certificate made by a TV. The page itself encrypts the config, private key included, before sending it. The key comes from a random one-time code shown on the TV (60 bits, ChaCha20-Poly1305), and the TV rejects anything that wasn't encrypted with it. The QR code holds the same code after the `#` in the address, a part browsers don't send. This protects you from others listening on the network. It can't protect you from someone who can change the page on its way to your browser, so use a network you trust.
 
 ### iCloud sync
 

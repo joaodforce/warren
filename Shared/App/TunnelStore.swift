@@ -127,7 +127,12 @@ final class TunnelStore: ObservableObject {
     // MARK: - Local changes
 
     /// Parses a wg-quick config and saves it as a new VPN profile, then queues it for iCloud.
-    func add(name: String, wgQuickConfig rawConfig: String) async throws {
+    ///
+    /// Pass an `id` for a tunnel that already exists on another device, so both copies
+    /// share one iCloud record. Returns the tunnel's ID.
+    @discardableResult
+    func add(id: UUID = UUID(), name: String, wgQuickConfig rawConfig: String) async throws -> UUID {
+        if tunnels.contains(where: { $0.id == id }) { return id }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { throw AddTunnelError.missingName }
         guard !tunnels.contains(where: { $0.name == trimmedName }) else { throw AddTunnelError.duplicateName }
@@ -140,10 +145,10 @@ final class TunnelStore: ObservableObject {
             throw AddTunnelError.invalidConfig(String(describing: error))
         }
 
-        let id = UUID()
         try await saveProfile(manager: NETunnelProviderManager(), id: id, name: trimmedName, config: config, tunnelConfiguration: tunnelConfiguration, enable: true)
         await reload()
         sync?.tunnelSaved(id)
+        return id
     }
 
     func toggle(_ tunnel: Tunnel) async {

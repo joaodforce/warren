@@ -2,17 +2,22 @@
 
 import SwiftUI
 
+/// Typing or pasting a config on the TV itself.
 struct AddTunnelView: View {
+    let close: () -> Void
+
     @EnvironmentObject private var store: TunnelStore
-    @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
     @State private var config = ""
     @State private var error: String?
     @State private var isSaving = false
+    @State private var addedID: UUID?
 
     var body: some View {
-        NavigationStack {
+        if let addedID {
+            TunnelAddedView(tunnelID: addedID, close: close)
+        } else {
             Form {
                 Section {
                     TextField("Name", text: $name)
@@ -36,10 +41,10 @@ struct AddTunnelView: View {
                         Task { await save() }
                     }
                     .disabled(isSaving || name.isEmpty || config.isEmpty)
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button("Cancel", role: .cancel) { close() }
                 }
             }
-            .navigationTitle("Add Tunnel")
+            .navigationTitle("Set Up Manually")
         }
     }
 
@@ -47,8 +52,7 @@ struct AddTunnelView: View {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await store.add(name: name, wgQuickConfig: config)
-            dismiss()
+            addedID = try await store.add(name: name, wgQuickConfig: config)
         } catch {
             self.error = error.localizedDescription
         }

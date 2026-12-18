@@ -20,6 +20,16 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSApplicationServices</key>
+	<dict>
+		<key>Advertises</key>
+		<array>
+			<dict>
+				<key>NSApplicationServiceIdentifier</key>
+				<string>Warren-Setup</string>
+			</dict>
+		</array>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Warren uses the camera to scan WireGuard QR codes.</string>
 	<key>UIBackgroundModes</key>

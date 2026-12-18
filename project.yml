@@ -116,6 +116,12 @@ targets:
         UILaunchScreen: {}
         UIRequiredDeviceCapabilities: [arm64]
         UIUserInterfaceStyle: Automatic
+        NSLocalNetworkUsageDescription: Warren shows a web page on your local network, so you can add a tunnel from a computer or phone.
+        NSApplicationServices:
+          Browses:
+            - NSApplicationServiceIdentifier: Warren-Setup
+              NSApplicationServiceUsageDescription: Choose your iPhone or iPad to set up a tunnel in Warren.
+              NSApplicationServicePlatformSupport: [iOS, iPadOS]
         UIBackgroundModes: [remote-notification]
         WarrenAppGroup: $(WARREN_APP_GROUP)
         WarrenICloudContainer: $(WARREN_ICLOUD_CONTAINER)
@@ -170,6 +176,9 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        NSApplicationServices:
+          Advertises:
+            - NSApplicationServiceIdentifier: Warren-Setup
         NSCameraUsageDescription: Warren uses the camera to scan WireGuard QR codes.
         UIBackgroundModes: [remote-notification]
         WarrenAppGroup: $(WARREN_APP_GROUP)

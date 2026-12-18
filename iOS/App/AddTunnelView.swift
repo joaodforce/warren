@@ -1,23 +1,29 @@
 // SPDX-License-Identifier: MIT
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AddTunnelView: View {
     enum Source: Identifiable {
         case paste
         case scan
+        case file
         case prefilled(name: String, config: String)
 
         var id: String {
             switch self {
             case .paste: return "paste"
             case .scan: return "scan"
-            case .prefilled(let name, _): return "file-\(name)"
+            case .file: return "file"
+            case .prefilled(let name, _): return "prefilled-\(name)"
             }
         }
     }
 
     let source: Source
+    /// The Apple TV the tunnel goes to. Nil saves it on this device.
+    var destination: String?
+    var send: ((_ name: String, _ config: String) async throws -> Void)?
 
     @EnvironmentObject private var store: TunnelStore
     @Environment(\.dismiss) private var dismiss
@@ -25,6 +31,7 @@ struct AddTunnelView: View {
     @State private var name = ""
     @State private var config = ""
     @State private var isScanning = false
+    @State private var isImportingFile = false
     @State private var error: String?
     @State private var isSaving = false
 
@@ -49,13 +56,22 @@ struct AddTunnelView: View {
                 }
                 if !isScanning {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") { Task { await save() } }
+                        Button(send == nil ? "Save" : "Send") { Task { await save() } }
                             .disabled(isSaving || name.isEmpty || config.isEmpty)
                     }
                 }
             }
         }
         .onAppear(perform: start)
+        .fileImporter(isPresented: $isImportingFile, allowedContentTypes: Self.confTypes) { result in
+            do {
+                let file = try Self.readConfig(at: result.get())
+                config = file.config
+                if name.isEmpty { name = file.name }
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
     }
 
     private var form: some View {
@@ -80,10 +96,19 @@ struct AddTunnelView: View {
                 } label: {
                     Label("Scan QR Code", systemImage: "qrcode.viewfinder")
                 }
+                Button {
+                    isImportingFile = true
+                } label: {
+                    Label("Import .conf File", systemImage: "doc")
+                }
             } header: {
                 Text("WireGuard Config")
             } footer: {
-                Text("The [Interface] and [Peer] sections of a .conf file. Saved tunnels sync to your Apple TV through iCloud.")
+                if let destination {
+                    Text("The [Interface] and [Peer] sections of a .conf file. It goes straight to \(destination).")
+                } else {
+                    Text("The [Interface] and [Peer] sections of a .conf file. Saved tunnels sync to your Apple TV through iCloud.")
+                }
             }
             if let error {
                 Section {
@@ -99,17 +124,31 @@ struct AddTunnelView: View {
             if let pasted = UIPasteboard.general.string, pasted.contains("[Interface]") { config = pasted }
         case .scan:
             isScanning = true
+        case .file:
+            isImportingFile = true
         case .prefilled(let name, let config):
             self.name = name
             self.config = config
         }
     }
 
+    static let confTypes: [UTType] = [UTType(filenameExtension: "conf") ?? .plainText, .plainText]
+
+    static func readConfig(at url: URL) throws -> (name: String, config: String) {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        return (url.deletingPathExtension().lastPathComponent, try String(contentsOf: url, encoding: .utf8))
+    }
+
     private func save() async {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await store.add(name: name, wgQuickConfig: config)
+            if let send {
+                try await send(name, config)
+            } else {
+                try await store.add(name: name, wgQuickConfig: config)
+            }
             dismiss()
         } catch {
             self.error = error.localizedDescription

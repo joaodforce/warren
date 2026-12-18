@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct TunnelListView: View {
     @EnvironmentObject private var store: TunnelStore
@@ -49,7 +48,7 @@ struct TunnelListView: View {
                     }
                 }
             }
-            .fileImporter(isPresented: $isImportingFile, allowedContentTypes: Self.confTypes) { result in
+            .fileImporter(isPresented: $isImportingFile, allowedContentTypes: AddTunnelView.confTypes) { result in
                 importFile(result)
             }
             .sheet(item: $addMode) { source in
@@ -79,21 +78,12 @@ struct TunnelListView: View {
         }
     }
 
-    static let confTypes: [UTType] = [UTType(filenameExtension: "conf") ?? .plainText, .plainText]
-
     private func importFile(_ result: Result<URL, Error>) {
-        switch result {
-        case .success(let url):
-            let accessing = url.startAccessingSecurityScopedResource()
-            defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-            do {
-                let text = try String(contentsOf: url, encoding: .utf8)
-                addMode = .prefilled(name: url.deletingPathExtension().lastPathComponent, config: text)
-            } catch {
-                store.lastError = "Couldn't read \(url.lastPathComponent): \(error.localizedDescription)"
-            }
-        case .failure(let error):
-            store.lastError = error.localizedDescription
+        do {
+            let file = try AddTunnelView.readConfig(at: result.get())
+            addMode = .prefilled(name: file.name, config: file.config)
+        } catch {
+            store.lastError = "Couldn't read that file: \(error.localizedDescription)"
         }
     }
 }

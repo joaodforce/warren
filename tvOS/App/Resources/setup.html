@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Warren Setup</title>
+<style>
+:root { color-scheme: dark; --sky: #0B1826; --card: #16324A; --hill: #2F7A6B; --glow: #FFB547; --text: #F3F6F8; --dim: #A9BAC6; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(#16324A, var(--sky) 420px) var(--sky); color: var(--text); font: 17px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 32px 20px 48px; }
+header { text-align: center; margin-bottom: 24px; }
+header svg { width: 88px; height: 88px; }
+h1 { font-size: 28px; margin: 12px 0 4px; }
+p { margin: 0; color: var(--dim); }
+label { display: block; font-weight: 600; margin: 20px 0 6px; }
+input, textarea { width: 100%; padding: 12px 14px; border: 1px solid #35546C; border-radius: 12px; background: #0F2436; color: var(--text); font: inherit; }
+textarea { min-height: 210px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+#code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; text-transform: uppercase; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
+.hint { font-size: 14px; margin-top: 6px; }
+button { width: 100%; margin-top: 12px; padding: 14px; border: 0; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer; }
+#pick { background: var(--card); color: var(--text); }
+#send { background: var(--glow); color: #2A1600; margin-top: 24px; }
+button:disabled { opacity: .5; cursor: default; }
+#status { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--card); color: var(--text); }
+#status.bad { background: #5A2320; }
+#status.good { background: #1C4F47; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16324A"/><stop offset="1" stop-color="#0B1826"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7A6B"/><stop offset="1" stop-color="#1C4F47"/></linearGradient><radialGradient id="g" cx=".5" cy=".78" r=".75"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#FFB547"/><stop offset="1" stop-color="#E0712B"/></radialGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#s)"/><path d="M0 760C120 470 340 360 512 360S904 470 1024 760V800C1024 924 924 1024 800 1024H224C100 1024 0 924 0 800Z" fill="url(#h)"/><path d="M272 900V700A240 240 0 0 1 752 700V900Z" fill="#123B36"/><path d="M320 900V708A192 192 0 0 1 704 708V900Z" fill="#0C2B28"/><path d="M372 900V716A140 140 0 0 1 652 716V900Z" fill="url(#g)"/><g fill="#FFB547"><circle cx="196" cy="236" r="18"/><circle cx="828" cy="236" r="18"/><circle cx="512" cy="164" r="22"/></g><path d="M196 236 512 164 828 236" fill="none" stroke="#FFB547" stroke-width="8" opacity=".55"/></svg>
+<h1>Add a tunnel to your Apple TV</h1>
+<p>Keep Warren's setup screen open on the TV.</p>
+</header>
+<form id="form" autocomplete="off">
+<label for="code">Code on the TV</label>
+<input id="code" required maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+<label for="name">Name</label>
+<input id="name" required maxlength="60" placeholder="For example Home or Office">
+<label for="config">WireGuard config</label>
+<textarea id="config" required spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="[Interface]&#10;PrivateKey = …&#10;&#10;[Peer]&#10;…"></textarea>
+<button type="button" id="pick">Choose a .conf File</button>
+<input type="file" id="file" accept=".conf,.txt,text/plain" hidden>
+<button type="submit" id="send">Send to Apple TV</button>
+<p class="hint">The config is encrypted with the code before it leaves this page.</p>
+<div id="status" role="status" hidden></div>
+</form>
+</main>
+<script>
+// Browsers only offer their own encryption on https pages, and this page comes from
+// the TV over plain http. So it has a small SHA-256 and ChaCha20-Poly1305 (RFC 8439).
+var WarrenCrypto = (function () {
+  "use strict";
+  function utf8(text) {
+    var raw = unescape(encodeURIComponent(text)), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function concat(parts) {
+    var length = parts.reduce(function (n, p) { return n + p.length; }, 0), out = new Uint8Array(length), at = 0;
+    parts.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+  var K = [], H0 = [];
+  (function () {
+    function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+    for (var n = 2; K.length < 64; n++) {
+      var prime = true;
+      for (var d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+      if (!prime) continue;
+      if (H0.length < 8) H0.push(frac(Math.sqrt(n)));
+      K.push(frac(Math.cbrt(n)));
+    }
+  })();
+  function sha256(data) {
+    var length = data.length, total = ((length + 9 + 63) >> 6) << 6, m = new Uint8Array(total), view = new DataView(m.buffer);
+    m.set(data); m[length] = 0x80;
+    view.setUint32(total - 8, Math.floor(length / 536870912)); view.setUint32(total - 4, (length << 3) >>> 0);
+    var h = H0.slice(), w = new Int32Array(64);
+    for (var at = 0; at < total; at += 64) {
+      for (var i = 0; i < 64; i++) {
+        if (i < 16) { w[i] = view.getInt32(at + i * 4); continue; }
+        var x = w[i - 15], y = w[i - 2];
+        w[i] = (w[i - 16] + w[i - 7] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10))) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], k = h[7];
+      for (i = 0; i < 64; i++) {
+        var t1 = (k + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        var t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h = [h[0] + a | 0, h[1] + b | 0, h[2] + c | 0, h[3] + d | 0, h[4] + e | 0, h[5] + f | 0, h[6] + g | 0, h[7] + k | 0];
+    }
+    var out = new Uint8Array(32), outView = new DataView(out.buffer);
+    h.forEach(function (word, i) { outView.setInt32(i * 4, word); });
+    return out;
+  }
+  function block(key, counter, nonce) {
+    var kv = new DataView(key.buffer, key.byteOffset, 32), nv = new DataView(nonce.buffer, nonce.byteOffset, 12);
+    var s = [0x61707865, 0x3320646e, 0x79622d32, 0x6b206574], i;
+    for (i = 0; i < 8; i++) s.push(kv.getInt32(i * 4, true));
+    s.push(counter);
+    for (i = 0; i < 3; i++) s.push(nv.getInt32(i * 4, true));
+    var x = s.slice();
+    function rot(v, n) { return v << n | v >>> (32 - n); }
+    function quarter(a, b, c, d) {
+      x[a] = x[a] + x[b] | 0; x[d] = rot(x[d] ^ x[a], 16); x[c] = x[c] + x[d] | 0; x[b] = rot(x[b] ^ x[c], 12);
+      x[a] = x[a] + x[b] | 0; x[d] = rot(x[d] ^ x[a], 8); x[c] = x[c] + x[d] | 0; x[b] = rot(x[b] ^ x[c], 7);
+    }
+    for (i = 0; i < 10; i++) {
+      quarter(0, 4, 8, 12); quarter(1, 5, 9, 13); quarter(2, 6, 10, 14); quarter(3, 7, 11, 15);
+      quarter(0, 5, 10, 15); quarter(1, 6, 11, 12); quarter(2, 7, 8, 13); quarter(3, 4, 9, 14);
+    }
+    var out = new Uint8Array(64), view = new DataView(out.buffer);
+    for (i = 0; i < 16; i++) view.setInt32(i * 4, x[i] + s[i] | 0, true);
+    return out;
+  }
+  function little(bytes) {
+    var n = 0n;
+    for (var i = bytes.length - 1; i >= 0; i--) n = n << 8n | BigInt(bytes[i]);
+    return n;
+  }
+  function poly1305(key, data) {
+    var r = little(key.subarray(0, 16)) & 0x0ffffffc0ffffffc0ffffffc0fffffffn, s = little(key.subarray(16, 32)), p = (1n << 130n) - 5n, a = 0n;
+    for (var i = 0; i < data.length; i += 16) {
+      var part = data.subarray(i, i + 16);
+      a = (a + little(part) + (1n << BigInt(8 * part.length))) * r % p;
+    }
+    a = a + s;
+    var tag = new Uint8Array(16);
+    for (i = 0; i < 16; i++) { tag[i] = Number(a & 255n); a >>= 8n; }
+    return tag;
+  }
+  function pad(bytes) { return new Uint8Array((16 - bytes.length % 16) % 16); }
+  function seal(key, nonce, plain, extra) {
+    var cipher = new Uint8Array(plain.length);
+    for (var i = 0; i < plain.length; i += 64) {
+      var stream = block(key, 1 + i / 64, nonce);
+      for (var j = 0; j < 64 && i + j < plain.length; j++) cipher[i + j] = plain[i + j] ^ stream[j];
+    }
+    var lengths = new Uint8Array(16), view = new DataView(lengths.buffer);
+    view.setUint32(0, extra.length, true); view.setUint32(8, cipher.length, true);
+    var tag = poly1305(block(key, 0, nonce).subarray(0, 32), concat([extra, pad(extra), cipher, pad(cipher), lengths]));
+    return concat([nonce, cipher, tag]);
+  }
+  function cleanCode(code) { return code.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, ""); }
+  function keyFor(code) {
+    var key = sha256(utf8("warren-setup-v1|" + cleanCode(code)));
+    for (var i = 0; i < 20000; i++) key = sha256(key);
+    return key;
+  }
+  function base64(bytes) {
+    var text = "";
+    for (var i = 0; i < bytes.length; i++) text += String.fromCharCode(bytes[i]);
+    return btoa(text);
+  }
+  function hex(bytes) { return Array.prototype.map.call(bytes, function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(""); }
+  function encrypt(code, nonce, message) { return seal(keyFor(code), nonce, utf8(JSON.stringify(message)), utf8("POST /tunnel")); }
+  return { encrypt: encrypt, cleanCode: cleanCode, base64: base64, hex: hex, sha256: sha256, utf8: utf8 };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function show(text, kind) { var box = $("status"); box.textContent = text; box.className = kind || ""; box.hidden = false; }
+
+  // The QR code puts the code after the #, which browsers never send over the network.
+  var fromLink = decodeURIComponent(location.hash.slice(1));
+  if (WarrenCrypto.cleanCode(fromLink).length === 12) { $("code").value = fromLink; $("name").focus(); }
+  history.replaceState(null, "", location.pathname);
+
+  $("pick").onclick = function () { $("file").click(); };
+  $("file").onchange = function () {
+    var file = this.files[0];
+    if (!file) return;
+    if (file.size > 32768) { show("That file is too big to be a WireGuard config.", "bad"); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      $("config").value = reader.result;
+      if (!$("name").value) $("name").value = file.name.replace(/\.[^.]*$/, "");
+    };
+    reader.readAsText(file);
+    this.value = "";
+  };
+
+  $("form").onsubmit = function (event) {
+    event.preventDefault();
+    if (WarrenCrypto.cleanCode($("code").value).length !== 12) { show("The code on the TV has 12 characters.", "bad"); return; }
+    var button = $("send");
+    button.disabled = true;
+    show("Sending… If the TV asks to allow VPN configurations, choose Allow.");
+    setTimeout(function () {
+      var nonce = crypto.getRandomValues(new Uint8Array(12));
+      var sealed = WarrenCrypto.encrypt($("code").value, nonce, { name: $("name").value, config: $("config").value });
+      fetch("/tunnel", { method: "POST", body: WarrenCrypto.base64(sealed) })
+        .then(function (response) { return response.json(); })
+        .then(function (reply) {
+          show(reply.message, reply.ok ? "good" : "bad");
+          if (reply.ok) { $("config").value = ""; $("name").value = ""; }
+          button.disabled = reply.ok;
+        })
+        .catch(function () { show("Couldn't reach the TV. Check that its setup screen is still open, and that you're on the same network.", "bad"); button.disabled = false; });
+    }, 30);
+  };
+})();
+</script>
+</body>
+</html>
