@@ -79,8 +79,12 @@ xcrun devicectl device process launch --device <device-id> --terminate-existing 
 
 The first time, the device asks to allow VPN configurations, and someone has to approve that on the device. The other actions are `status`, `disconnect`, `delete`, `sync`, `unsync` and `rename` (with `WARREN_TEST_NEW_NAME`).
 
-To open one of the TV's setup screens at launch, set `DEVICECTL_CHILD_WARREN_TEST_SCREEN` to `menu`, `web`, `iPhone` or `manual`. With `web`, the console also prints the page's address and code. On both devices `about` and `detail` work too, and on the iPhone `add` and `welcome`. `WARREN_TEST_STYLE=light` shows the iPhone app in light mode. To check a translation, add `-- dev.joaodforce.warren -AppleLanguages "(pt-BR)"` in place of the bundle ID. Finding an iPhone from the TV doesn't work in the Simulator.
+To open one of the TV's setup screens at launch, set `DEVICECTL_CHILD_WARREN_TEST_SCREEN` to `menu`, `web`, `iPhone` or `manual`. With `web`, the console also prints the page's address and code. On both devices `about` and `detail` work too, and on the iPhone `add` and `welcome`. `WARREN_TEST_STYLE=light` shows the iPhone app in light mode. `WARREN_TEST_SETUP=1` opens the iPhone's Apple TV setup sheet above the current screen for 10 seconds, without a TV. `WARREN_TEST_IMPORT` adds a .conf file or QR code image the way a drop does: a name in the app's Documents folder on the iPhone, or a path the app can read on the Mac. To check a translation, add `-- dev.joaodforce.warren -AppleLanguages "(pt-BR)"` in place of the bundle ID. Finding an iPhone from the TV doesn't work in the Simulator.
 
 `DEVICECTL_CHILD_WARREN_TEST_PEER=<host>:<port>` makes the TV connect to a program on the Mac over plain TCP, as if it were an iPhone picked in **Set Up with iPhone**. `Shared/App/Setup/SetupChannel.swift` describes the messages.
 
 `--terminate-existing` also ends the tunnel's own process if Warren was running, so a connected tunnel drops. Closing the app normally doesn't do that.
+
+## On the Mac
+
+Build and open the `Warren-macOS` scheme. The same environment variables work without the `DEVICECTL_CHILD_` prefix when you start `Warren.app/Contents/MacOS/Warren` from a terminal. macOS asks to allow the VPN configuration the first time.

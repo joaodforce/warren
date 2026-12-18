@@ -25,6 +25,7 @@ struct AboutView: View {
                 Text(AboutInfo.promise)
                 Text(AboutInfo.credits).font(.caption2).foregroundStyle(.secondary)
                 Text(AboutInfo.trademark).font(.caption2).foregroundStyle(.secondary)
+                Text("For feedback or bug reports, email \(AboutInfo.supportEmail).").font(.caption2).foregroundStyle(.secondary)
                 Button("Done", action: close)
             }
             .font(.callout)

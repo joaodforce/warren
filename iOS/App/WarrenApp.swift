@@ -6,6 +6,7 @@ import SwiftUI
 struct WarrenApp: App {
     @StateObject private var store = TunnelStore()
     @StateObject private var tvSetup = TVSetupReceiver()
+    @State private var tvSetupWindow = TVSetupWindow()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -17,9 +18,8 @@ struct WarrenApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { tvSetup.start() }
                 }
-                .sheet(item: $tvSetup.session) { session in
-                    TVSetupView(session: session, close: { tvSetup.end() })
-                        .environmentObject(store)
+                .onChange(of: tvSetup.session?.id) {
+                    tvSetupWindow.update(session: tvSetup.session, store: store, end: { tvSetup.end() })
                 }
                 #if DEBUG
                 .task { await DebugTestHook.run(store: store) }

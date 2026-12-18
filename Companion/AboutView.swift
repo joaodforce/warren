@@ -7,16 +7,16 @@ struct AboutView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            Form {
                 Section {
-                    VStack(spacing: 12) {
+                    VStack(spacing: 4) {
                         Image("Logo")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 112, height: 112)
                             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .shadow(color: Theme.glow.opacity(0.35), radius: 24)
                             .accessibilityHidden(true)
+                            .modifier(Glow(size: 112))
                         Text(verbatim: "Warren").font(.largeTitle.bold())
                         Text("Version \(AboutInfo.version)")
                             .font(.subheadline)
@@ -44,18 +44,22 @@ struct AboutView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(AboutInfo.credits)
                         Text(AboutInfo.trademark)
+                        Text("For feedback or bug reports, email [support@joaodforce.com](mailto:support@joaodforce.com).")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .listRowBackground(Theme.card)
             }
+            .formStyle(.grouped)
             .tint(Theme.accent)
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .navigationTitle("About")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        .sheetSize(width: 480, height: 640)
     }
 }

@@ -64,6 +64,10 @@ extension Bundle {
         object(forInfoDictionaryKey: "WarrenAppGroup") as? String ?? "group.dev.joaodforce.warren"
     }
 
+    var warrenKeychainGroup: String {
+        object(forInfoDictionaryKey: "WarrenKeychainGroup") as? String ?? warrenAppGroup
+    }
+
     var warrenICloudContainer: String {
         object(forInfoDictionaryKey: "WarrenICloudContainer") as? String ?? "iCloud.dev.joaodforce.warren"
     }

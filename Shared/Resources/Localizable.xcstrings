@@ -97,22 +97,6 @@
         }
       }
     },
-    "About": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sobre"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acerca de"
-          }
-        }
-      }
-    },
     "About Warren": {
       "localizations": {
         "pt-BR": {
@@ -129,18 +113,18 @@
         }
       }
     },
-    "Add Tunnel": {
+    "About": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar túnel"
+            "value": "Sobre"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agregar túnel"
+            "value": "Acerca de"
           }
         }
       }
@@ -173,6 +157,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agregar un túnel"
+          }
+        }
+      }
+    },
+    "Add Tunnel": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar túnel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar túnel"
+          }
+        }
+      }
+    },
+    "Add Tunnel…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar túnel…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar túnel…"
           }
         }
       }
@@ -257,6 +273,22 @@
         }
       }
     },
+    "Choose a .conf File or QR Code Image…": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher arquivo .conf ou imagem de QR code…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir archivo .conf o imagen de código QR…"
+          }
+        }
+      }
+    },
     "Choose iPhone": {
       "localizations": {
         "pt-BR": {
@@ -289,6 +321,22 @@
         }
       }
     },
+    "Choose Photo with QR Code": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher foto com QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir foto con código QR"
+          }
+        }
+      }
+    },
     "Choose your iPhone, then tap the notification on it. If Warren isn't on your iPhone yet, it offers to install it.": {
       "localizations": {
         "pt-BR": {
@@ -301,22 +349,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elige tu iPhone y toca la notificación que aparezca en él. Si Warren aún no está en tu iPhone, te ofrecerá instalarlo."
-          }
-        }
-      }
-    },
-    "Connect": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectar"
           }
         }
       }
@@ -401,6 +433,22 @@
         }
       }
     },
+    "Connect": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        }
+      }
+    },
     "Continue on your iPhone": {
       "localizations": {
         "pt-BR": {
@@ -429,6 +477,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiar configuración por 2 minutos"
+          }
+        }
+      }
+    },
+    "Copy Config": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar configuração"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar configuración"
           }
         }
       }
@@ -513,22 +577,6 @@
         }
       }
     },
-    "Couldn't read that file: %@": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível ler esse arquivo: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo leer ese archivo: %@"
-          }
-        }
-      }
-    },
     "Couldn't rename %@: %@": {
       "localizations": {
         "pt-BR": {
@@ -557,38 +605,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo guardar %@ de iCloud: %@"
-          }
-        }
-      }
-    },
-    "DNS": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNS"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DNS"
-          }
-        }
-      }
-    },
-    "Delete": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apagar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminar"
           }
         }
       }
@@ -625,6 +641,22 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
     "Details": {
       "localizations": {
         "pt-BR": {
@@ -637,22 +669,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detalles"
-          }
-        }
-      }
-    },
-    "Disconnect": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desconectar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desconectar"
           }
         }
       }
@@ -689,18 +705,34 @@
         }
       }
     },
-    "Done": {
+    "Disconnect": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "OK"
+            "value": "Desconectar"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listo"
+            "value": "Desconectar"
+          }
+        }
+      }
+    },
+    "DNS": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DNS"
           }
         }
       }
@@ -721,6 +753,54 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        }
+      }
+    },
+    "Drop a .conf file or a QR code image": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte um arquivo .conf ou uma imagem de QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta un archivo .conf o una imagen de código QR"
+          }
+        }
+      }
+    },
+    "Drop a .conf file or an image of a WireGuard QR code here, or paste a config.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solte aqui um arquivo .conf ou uma imagem com o QR code do WireGuard, ou cole uma configuração."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta aquí un archivo .conf o una imagen con el código QR de WireGuard, o pega una configuración."
+          }
+        }
+      }
+    },
     "Everything goes through the VPN": {
       "localizations": {
         "pt-BR": {
@@ -733,6 +813,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todo pasa por la VPN"
+          }
+        }
+      }
+    },
+    "For example Home or Office.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por exemplo, Casa ou Trabalho."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo, Casa u Oficina."
           }
         }
       }
@@ -753,18 +849,34 @@
         }
       }
     },
-    "For example Home or Office.": {
+    "For feedback or bug reports, email %@.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Por exemplo, Casa ou Trabalho."
+            "value": "Para enviar sugestões ou relatar problemas, escreva para %@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Por ejemplo, Casa u Oficina."
+            "value": "Para enviar comentarios o informar errores, escribe a %@."
+          }
+        }
+      }
+    },
+    "For feedback or bug reports, email [support@joaodforce.com](mailto:support@joaodforce.com).": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para enviar sugestões ou relatar problemas, escreva para [support@joaodforce.com](mailto:support@joaodforce.com)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para enviar comentarios o informar errores, escribe a [support@joaodforce.com](mailto:support@joaodforce.com)."
           }
         }
       }
@@ -801,6 +913,38 @@
         }
       }
     },
+    "iCloud is unavailable right now": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iCloud está indisponível no momento"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud no está disponible en este momento"
+          }
+        }
+      }
+    },
+    "iCloud sync is off": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sincronização com o iCloud está desativada"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sincronización con iCloud está desactivada"
+          }
+        }
+      }
+    },
     "If the page asks for a code, enter:": {
       "localizations": {
         "pt-BR": {
@@ -817,18 +961,34 @@
         }
       }
     },
-    "Import .conf File": {
+    "Import File or QR Code Image…": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar arquivo .conf"
+            "value": "Importar arquivo ou imagem de QR code…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar archivo .conf"
+            "value": "Importar archivo o imagen de código QR…"
+          }
+        }
+      }
+    },
+    "Import File": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar arquivo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar archivo"
           }
         }
       }
@@ -897,18 +1057,18 @@
         }
       }
     },
-    "It connects your Apple TV, iPhone and iPad to your own WireGuard VPN, such as one at home or at work. The official WireGuard app doesn't run on Apple TV, so we made one that does.": {
+    "It connects your Apple TV, iPhone, iPad and Mac to your own WireGuard VPN, such as one at home or at work. The official WireGuard app doesn't run on Apple TV, so we made one that does.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ele conecta sua Apple TV, seu iPhone e seu iPad à sua própria VPN WireGuard, como a de casa ou a do trabalho. O app oficial do WireGuard não funciona na Apple TV, então fizemos um que funciona."
+            "value": "Ele conecta sua Apple TV, seu iPhone, seu iPad e seu Mac à sua própria VPN WireGuard, como a de casa ou a do trabalho. O app oficial do WireGuard não funciona na Apple TV, então fizemos um que funciona."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu Apple TV, iPhone y iPad a tu propia VPN WireGuard, como la de tu casa o la del trabajo. La app oficial de WireGuard no funciona en Apple TV, así que hicimos una que sí."
+            "value": "Conecta tu Apple TV, iPhone, iPad y Mac a tu propia VPN WireGuard, como la de tu casa o la del trabajo. La app oficial de WireGuard no funciona en Apple TV, así que hicimos una que sí."
           }
         }
       }
@@ -1121,6 +1281,22 @@
         }
       }
     },
+    "No Tunnels": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum túnel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay túneles"
+          }
+        }
+      }
+    },
     "Not Now": {
       "localizations": {
         "pt-BR": {
@@ -1169,18 +1345,18 @@
         }
       }
     },
-    "Options": {
+    "Open Warren": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opções"
+            "value": "Abrir o Warren"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opciones"
+            "value": "Abrir Warren"
           }
         }
       }
@@ -1201,6 +1377,22 @@
         }
       }
     },
+    "Options": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opções"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones"
+          }
+        }
+      }
+    },
     "Paste Config": {
       "localizations": {
         "pt-BR": {
@@ -1217,22 +1409,6 @@
         }
       }
     },
-    "Paste a WireGuard config": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cole uma configuração do WireGuard"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pega una configuración de WireGuard"
-          }
-        }
-      }
-    },
     "Paste from Clipboard": {
       "localizations": {
         "pt-BR": {
@@ -1245,6 +1421,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pegar del portapapeles"
+          }
+        }
+      }
+    },
+    "Paste it, or use a .conf file or QR code from your VPN server.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cole o texto, ou use um arquivo .conf ou QR code do seu servidor VPN."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega el texto, o usa un archivo .conf o un código QR de tu servidor VPN."
+          }
+        }
+      }
+    },
+    "Paste it, or use a .conf file or QR code. It goes straight to %@.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cole o texto, ou use um arquivo .conf ou QR code. Vai direto para: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega el texto, o usa un archivo .conf o un código QR. Va directo a: %@."
           }
         }
       }
@@ -1313,6 +1521,22 @@
         }
       }
     },
+    "Quit Warren": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar o Warren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de Warren"
+          }
+        }
+      }
+    },
     "Received %@": {
       "localizations": {
         "pt-BR": {
@@ -1345,22 +1569,6 @@
         }
       }
     },
-    "Rename": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renomear"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambiar nombre"
-          }
-        }
-      }
-    },
     "Rename Tunnel": {
       "localizations": {
         "pt-BR": {
@@ -1373,6 +1581,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambiar nombre del túnel"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renomear"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar nombre"
           }
         }
       }
@@ -1425,22 +1649,6 @@
         }
       }
     },
-    "Scan QR Code": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear QR code"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear código QR"
-          }
-        }
-      }
-    },
     "Scan a QR code or pick a file in Warren on your iPhone.": {
       "localizations": {
         "pt-BR": {
@@ -1453,6 +1661,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escanea un código QR o elige un archivo en Warren en tu iPhone."
+          }
+        }
+      }
+    },
+    "Scan QR Code": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear QR code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear código QR"
           }
         }
       }
@@ -1505,22 +1729,6 @@
         }
       }
     },
-    "Send": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enviar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enviar"
-          }
-        }
-      }
-    },
     "Send a Tunnel from This iPhone": {
       "localizations": {
         "pt-BR": {
@@ -1549,6 +1757,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enviando… Si la TV pide permitir configuraciones de VPN, elige Permitir."
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
           }
         }
       }
@@ -1745,22 +1969,6 @@
         }
       }
     },
-    "Stop Syncing": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parar de sincronizar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dejar de sincronizar"
-          }
-        }
-      }
-    },
     "Stop syncing %@?": {
       "localizations": {
         "pt-BR": {
@@ -1773,6 +1981,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "¿Dejar de sincronizar %@?"
+          }
+        }
+      }
+    },
+    "Stop Syncing": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar de sincronizar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de sincronizar"
           }
         }
       }
@@ -1873,50 +2097,34 @@
         }
       }
     },
-    "The TV is busy. Try again in a moment.": {
+    "That isn't a .conf file or an image with a QR code.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A TV está ocupada. Tente de novo daqui a pouco."
+            "value": "Isso não é um arquivo .conf nem uma imagem com QR code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La TV está ocupada. Vuelve a intentarlo en un momento."
+            "value": "Eso no es un archivo .conf ni una imagen con código QR."
           }
         }
       }
     },
-    "The [Interface] and [Peer] sections of a .conf file.": {
+    "The clipboard has no WireGuard config or QR code.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As seções [Interface] e [Peer] de um arquivo .conf."
+            "value": "Não há configuração nem QR code do WireGuard na área de transferência."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las secciones [Interface] y [Peer] de un archivo .conf."
-          }
-        }
-      }
-    },
-    "The [Interface] and [Peer] sections of a .conf file. It goes straight to %@.": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As seções [Interface] e [Peer] de um arquivo .conf. Vai direto para: %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las secciones [Interface] y [Peer] de un archivo .conf. Va directo a: %@."
+            "value": "No hay ninguna configuración ni código QR de WireGuard en el portapapeles."
           }
         }
       }
@@ -1969,6 +2177,22 @@
         }
       }
     },
+    "The TV is busy. Try again in a moment.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A TV está ocupada. Tente de novo daqui a pouco."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La TV está ocupada. Vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
     "The web page closed after 10 minutes.": {
       "localizations": {
         "pt-BR": {
@@ -1981,6 +2205,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "La página web se cerró después de 10 minutos."
+          }
+        }
+      }
+    },
+    "There's no WireGuard QR code in that image.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há QR code do WireGuard nessa imagem."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún código QR de WireGuard en esa imagen."
           }
         }
       }
@@ -2029,6 +2269,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo en este dispositivo"
+          }
+        }
+      }
+    },
+    "this device": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este aparelho"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "este dispositivo"
           }
         }
       }
@@ -2305,6 +2561,22 @@
         }
       }
     },
+    "You can also drop a .conf file or a QR code image here.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você também pode soltar aqui um arquivo .conf ou uma imagem de QR code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puedes soltar aquí un archivo .conf o una imagen de código QR."
+          }
+        }
+      }
+    },
     "You need a WireGuard config from your VPN server. Scan it as a QR code, open it as a file, or paste it. It can sync to your Apple TV too.": {
       "localizations": {
         "pt-BR": {
@@ -2349,54 +2621,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu túnel"
-          }
-        }
-      }
-    },
-    "iCloud is unavailable right now": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O iCloud está indisponível no momento"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iCloud no está disponible en este momento"
-          }
-        }
-      }
-    },
-    "iCloud sync is off": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A sincronização com o iCloud está desativada"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La sincronización con iCloud está desactivada"
-          }
-        }
-      }
-    },
-    "this device": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "este aparelho"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "este dispositivo"
           }
         }
       }

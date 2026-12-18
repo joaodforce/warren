@@ -65,6 +65,56 @@ final class TVSetupReceiver: ObservableObject {
     func end() {
         session = nil
     }
+
+    #if DEBUG
+    /// Opens the setup sheet without an Apple TV, to check that it shows above other screens.
+    func simulateRequest() {
+        let connection = NWConnection(host: "127.0.0.1", port: 9, using: .tcp)
+        session = TVSetupSession(deviceName: "Test TV", channel: SetupChannel(connection))
+    }
+    #endif
+}
+
+/// Shows the setup sheet above whatever is on screen. A sheet can't open while another
+/// one is, and closing that one would lose what the person was typing, so this has its own window.
+@MainActor
+final class TVSetupWindow {
+    private var window: UIWindow?
+
+    func update(session: TVSetupSession?, store: TunnelStore, end: @escaping () -> Void) {
+        guard let session else {
+            guard let closing = window else { return }
+            window = nil
+            closing.rootViewController?.dismiss(animated: true) { closing.isHidden = true }
+            return
+        }
+        guard window == nil, let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+            .min(by: { $0.activationState.priority < $1.activationState.priority }) else { return }
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .normal + 1
+        window.backgroundColor = .clear
+        let root = UIViewController()
+        root.view.backgroundColor = .clear
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        self.window = window
+
+        let sheet = UIHostingController(rootView: TVSetupView(session: session, close: end).environmentObject(store))
+        // Swiping it away would leave the session open, so it closes with its own buttons.
+        sheet.isModalInPresentation = true
+        root.present(sheet, animated: true)
+    }
+}
+
+private extension UIScene.ActivationState {
+    var priority: Int {
+        switch self {
+        case .foregroundActive: return 0
+        case .foregroundInactive: return 1
+        case .background: return 2
+        default: return 3
+        }
+    }
 }
 
 /// The sheet that appears when an Apple TV connects.
@@ -118,7 +168,8 @@ struct TVSetupView: View {
                 }
                 Section("Add a New Tunnel") {
                     Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
-                    Button { addMode = .file } label: { Label("Import .conf File", systemImage: "doc") }
+                    Button { addMode = .photo } label: { Label("Choose Photo with QR Code", systemImage: "photo") }
+                    Button { addMode = .file } label: { Label("Import File", systemImage: "doc") }
                     Button { addMode = .paste } label: { Label("Paste Config", systemImage: "doc.on.clipboard") }
                 }
                 if !store.tunnels.isEmpty {

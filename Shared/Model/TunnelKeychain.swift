@@ -6,7 +6,8 @@ import Security
 /// Stores each tunnel's wg-quick config, which holds its private key, in the keychain.
 ///
 /// The App Group is also a keychain access group, so the app writes the config and
-/// the tunnel extension reads it. Items are readable after the first unlock, so a
+/// the tunnel extension reads it. On the Mac, App Groups don't share keychain items, so
+/// the app and extension have a keychain group of their own. Items are readable after the first unlock, so a
 /// tunnel can start while the device is locked.
 enum TunnelKeychain {
     struct KeychainError: LocalizedError {
@@ -24,7 +25,7 @@ enum TunnelKeychain {
         [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
-            kSecAttrAccessGroup: Bundle.main.warrenAppGroup,
+            kSecAttrAccessGroup: Bundle.main.warrenKeychainGroup,
             kSecUseDataProtectionKeychain: true,
         ]
     }

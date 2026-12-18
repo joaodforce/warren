@@ -4,7 +4,7 @@
 
 <h1 align="center">Warren</h1>
 
-<p align="center">A free, open source WireGuard® client for Apple TV, with an iPhone companion that syncs your tunnels through iCloud.</p>
+<p align="center">A free, open source WireGuard® client for Apple TV, with iPhone and Mac apps that sync your tunnels through iCloud.</p>
 
 > **Status:** early development. Nothing to install yet.
 
@@ -29,18 +29,19 @@ xcodegen generate
 open Warren.xcodeproj
 ```
 
-Pick the `Warren-tvOS` or `Warren-iOS` scheme. The Xcode project is generated from `project.yml`, so make project changes there. Your Apple Developer team is set once, as `DEVELOPMENT_TEAM` near the top of that file.
+Pick the `Warren-tvOS`, `Warren-iOS` or `Warren-macOS` scheme. The Xcode project is generated from `project.yml`, so make project changes there. Your Apple Developer team is set once, as `DEVELOPMENT_TEAM` near the top of that file.
 
-Warren is one universal app: the tvOS and iOS apps share the bundle ID `dev.joaodforce.warren`, their tunnel extensions share `dev.joaodforce.warren.tunnel`, and all of them use the App Group `group.dev.joaodforce.warren`.
+Warren is one universal app: the tvOS, iOS and macOS apps share the bundle ID `dev.joaodforce.warren`, their tunnel extensions share `dev.joaodforce.warren.tunnel`, and all of them use the App Group `group.dev.joaodforce.warren`.
 
 ### Layout
 
 | Folder | What's in it |
 | --- | --- |
 | `Shared/Model` | Tunnel config parsing and the VPN profile format, used by the apps and the tunnel extensions |
-| `Shared/App` | The tunnel store (NETunnelProviderManager) and iCloud sync, used by both apps, and the messages they exchange during setup |
-| `TunnelExtension` | The packet tunnel provider, built for tvOS and iOS |
-| `tvOS`, `iOS` | Each platform's interface, Info.plist, entitlements and assets |
+| `Shared/App` | The tunnel store (NETunnelProviderManager) and iCloud sync, used by all the apps, and the messages they exchange during setup |
+| `Companion` | Screens shared by the iPhone and Mac apps, and reading tunnels from files and QR code images |
+| `TunnelExtension` | The packet tunnel provider, built for each platform |
+| `tvOS`, `iOS`, `macOS` | Each platform's interface, Info.plist, entitlements and assets |
 
 Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joaodforce/wireguard-apple/tree/tvos-support) that adds tvOS support. The `WireGuardGoBridge` targets build wireguard-go with Go as part of the build.
 

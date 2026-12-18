@@ -32,14 +32,15 @@ struct TunnelDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
     }
 
     private func content(_ tunnel: Tunnel) -> some View {
-        List {
+        Form {
             Section {
-                VStack(spacing: 16) {
+                VStack(spacing: 8) {
                     StatusOrb(status: tunnel.status, size: 92)
+                        .modifier(Glow(size: 92, isOn: tunnel.status == .connected))
                     VStack(spacing: 4) {
                         Text(tunnel.status.label).font(.title2.bold())
                         if tunnel.status == .connected, let since = tunnel.manager.connection.connectedDate {
@@ -71,14 +72,11 @@ struct TunnelDetailView: View {
                         Text(tunnel.status.isActive ? "Disconnect" : "Connect")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 12)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(tunnel.status.isActive ? Theme.hill : Theme.glow)
-                    .foregroundStyle(tunnel.status.isActive ? Color.white : Theme.onGlow)
+                    .buttonStyle(ConnectButtonStyle(isActive: tunnel.status.isActive))
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
             }
             .listRowBackground(Color.clear)
 
@@ -154,6 +152,7 @@ struct TunnelDetailView: View {
             }
             .listRowBackground(Theme.card)
         }
+        .formStyle(.grouped)
         .scrollContentBackground(.hidden)
     }
 
@@ -194,12 +193,21 @@ private struct ShareTunnelView: View {
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                         Button {
+                            #if os(macOS)
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(config, forType: .string)
+                            #else
                             UIPasteboard.general.setItems(
                                 [[UTType.utf8PlainText.identifier: config]],
                                 options: [.localOnly: true, .expirationDate: Date.now.addingTimeInterval(120)]
                             )
+                            #endif
                         } label: {
+                            #if os(macOS)
+                            Label("Copy Config", systemImage: "doc.on.doc")
+                            #else
                             Label("Copy Config for 2 Minutes", systemImage: "doc.on.doc")
+                            #endif
                         }
                     } else {
                         Text("Couldn't read \(tunnel.name) from the keychain.")
@@ -210,11 +218,12 @@ private struct ShareTunnelView: View {
             }
             .background(Theme.background)
             .navigationTitle(tunnel.name)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        .sheetSize(width: 460, height: 560)
     }
 }
 
@@ -232,8 +241,20 @@ struct StatusOrb: View {
                 .foregroundStyle(isOn ? Theme.onGlow : Color.primary.opacity(0.75))
         }
         .frame(width: size, height: size)
-        .shadow(color: isOn ? Theme.glow.opacity(0.6) : .clear, radius: size * 0.3)
         .animation(.easeInOut, value: status)
         .accessibilityHidden(true)
+    }
+}
+
+/// Keeps its color when the window isn't in front, unlike the Mac's prominent button.
+private struct ConnectButtonStyle: ButtonStyle {
+    let isActive: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(isActive ? Color.white : Theme.onGlow)
+            .background(isActive ? Theme.hill : Theme.glow, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

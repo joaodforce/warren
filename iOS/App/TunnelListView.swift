@@ -42,6 +42,10 @@ struct TunnelListView: View {
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
+                    Text("You can also drop a .conf file or a QR code image here.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                     if let iCloudStatus = store.iCloudStatus {
                         Label(iCloudStatus, systemImage: "icloud")
                             .font(.footnote)
@@ -55,6 +59,7 @@ struct TunnelListView: View {
             }
             .background(Theme.background)
             .refreshable { await store.reload() }
+            .tunnelDrop(perform: handleImport)
             .navigationTitle(Text(verbatim: "Warren"))
             .navigationDestination(for: UUID.self) { TunnelDetailView(tunnelID: $0) }
             .toolbar {
@@ -71,8 +76,8 @@ struct TunnelListView: View {
             }
         }
         .tint(Theme.accent)
-        .fileImporter(isPresented: $isImportingFile, allowedContentTypes: AddTunnelView.confTypes) { result in
-            importFile(result)
+        .fileImporter(isPresented: $isImportingFile, allowedContentTypes: TunnelImport.fileTypes) { result in
+            handleImport(Result { try TunnelImport.read(result.get()) })
         }
         .sheet(item: $addMode) { source in
             AddTunnelView(source: source)
@@ -102,19 +107,31 @@ struct TunnelListView: View {
                 if let tunnel = store.tunnels.first(where: { $0.name == name }) ?? store.tunnels.first { path = [tunnel.id] }
             default: break
             }
+            if let file = ProcessInfo.processInfo.environment["WARREN_TEST_IMPORT"],
+               let provider = NSItemProvider(contentsOf: URL.documentsDirectory.appending(path: file)) {
+                do { handleImport(.success(try await TunnelImport.read(dropped: provider))) } catch { handleImport(.failure(error)) }
+            }
+            if ProcessInfo.processInfo.environment["WARREN_TEST_SETUP"] != nil {
+                try? await Task.sleep(for: .seconds(2))
+                tvSetup.simulateRequest()
+                try? await Task.sleep(for: .seconds(10))
+                tvSetup.end()
+            }
         }
         #endif
     }
 
     @ViewBuilder private var addButtons: some View {
         Button { addMode = .scan } label: { Label("Scan QR Code", systemImage: "qrcode.viewfinder") }
-        Button { isImportingFile = true } label: { Label("Import .conf File", systemImage: "doc") }
+        Button { addMode = .photo } label: { Label("Choose Photo with QR Code", systemImage: "photo") }
+        Button { isImportingFile = true } label: { Label("Import File", systemImage: "doc") }
         Button { addMode = .paste } label: { Label("Paste Config", systemImage: "doc.on.clipboard") }
     }
 
     private var header: some View {
         HStack(spacing: 16) {
             StatusOrb(status: activeTunnel?.status ?? .disconnected, size: 56)
+                .shadow(color: activeTunnel?.status == .connected ? Theme.glow.opacity(0.6) : .clear, radius: 16)
             VStack(alignment: .leading, spacing: 2) {
                 Text(activeTunnel?.status.label ?? NEVPNStatus.disconnected.label)
                     .font(.title3.bold())
@@ -137,8 +154,8 @@ struct TunnelListView: View {
                 .scaledToFit()
                 .frame(width: 128, height: 128)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-                .shadow(color: Theme.glow.opacity(0.35), radius: 28)
                 .accessibilityHidden(true)
+                .modifier(Glow(size: 128))
             Text("Add your first tunnel").font(.title2.bold())
             Text("You need a WireGuard config from your VPN server. Scan it as a QR code, open it as a file, or paste it. It can sync to your Apple TV too.")
                 .foregroundStyle(.secondary)
@@ -147,15 +164,12 @@ struct TunnelListView: View {
                 .buttonStyle(WideButtonStyle())
                 .padding(.top, 8)
         }
-        .padding(.top, 40)
     }
 
-    private func importFile(_ result: Result<URL, Error>) {
-        do {
-            let file = try AddTunnelView.readConfig(at: result.get())
-            addMode = .prefilled(name: file.name, config: file.config)
-        } catch {
-            store.lastError = String(localized: "Couldn't read that file: \(error.localizedDescription)")
+    private func handleImport(_ result: Result<ImportedTunnel, Error>) {
+        switch result {
+        case .success(let tunnel): addMode = .prefilled(name: tunnel.name, config: tunnel.config)
+        case .failure(let error): store.lastError = error.localizedDescription
         }
     }
 }

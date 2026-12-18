@@ -2,7 +2,7 @@
 #   xcodegen generate
 # Commit changes here, not to Warren.xcodeproj.
 #
-# Warren is one universal App Store app: the tvOS and iOS apps share a bundle ID,
+# Warren is one universal App Store app: the tvOS, iOS and macOS apps share a bundle ID,
 # and so do their packet tunnel extensions.
 name: Warren
 options:
@@ -10,6 +10,7 @@ options:
   deploymentTarget:
     tvOS: "17.0"
     iOS: "17.0"
+    macOS: "14.0"
   createIntermediateGroups: true
 
 settings:
@@ -23,6 +24,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     TVOS_DEPLOYMENT_TARGET: "17.0"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
     WARREN_APP_BUNDLE_ID: dev.joaodforce.warren
     WARREN_TUNNEL_BUNDLE_ID: dev.joaodforce.warren.tunnel
     WARREN_APP_GROUP: group.dev.joaodforce.warren
@@ -50,8 +52,6 @@ targetTemplates:
           - $(WARREN_ICLOUD_CONTAINER)
         com.apple.developer.icloud-services:
           - CloudKit
-        # CloudKit pushes tell CKSyncEngine when to fetch changes.
-        aps-environment: development
     settings:
       base:
         PRODUCT_NAME: Warren
@@ -108,6 +108,9 @@ targets:
       - target: WarrenTunnel-tvOS
     entitlements:
       path: tvOS/App/Warren.entitlements
+      properties:
+        # CloudKit pushes tell CKSyncEngine when to fetch changes.
+        aps-environment: development
     info:
       path: tvOS/App/Info.plist
       properties:
@@ -162,10 +165,14 @@ targets:
     platform: iOS
     sources:
       - path: iOS/App
+      - path: Companion
     dependencies:
       - target: WarrenTunnel-iOS
     entitlements:
       path: iOS/App/Warren.entitlements
+      properties:
+        # CloudKit pushes tell CKSyncEngine when to fetch changes.
+        aps-environment: development
     info:
       path: iOS/App/Info.plist
       properties:
@@ -215,6 +222,72 @@ targets:
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
 
+  # macOS
+
+  Warren-macOS:
+    templates: [WarrenApp]
+    platform: macOS
+    sources:
+      - path: macOS/App
+      - path: Companion
+    dependencies:
+      - target: WarrenTunnel-macOS
+    entitlements:
+      path: macOS/App/Warren.entitlements
+      properties:
+        # CloudKit pushes tell CKSyncEngine when to fetch changes.
+        com.apple.developer.aps-environment: development
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
+        keychain-access-groups: [$(AppIdentifierPrefix)dev.joaodforce.warren]
+    info:
+      path: macOS/App/Info.plist
+      properties:
+        CFBundleDisplayName: Warren
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, pt-BR, es]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        WarrenAppGroup: $(WARREN_APP_GROUP)
+        WarrenKeychainGroup: $(AppIdentifierPrefix)dev.joaodforce.warren
+        WarrenICloudContainer: $(WARREN_ICLOUD_CONTAINER)
+        WarrenTunnelBundleIdentifier: $(WARREN_TUNNEL_BUNDLE_ID)
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+
+  WarrenTunnel-macOS:
+    templates: [WarrenTunnel]
+    platform: macOS
+    dependencies:
+      - target: WireGuardGoBridge-macOS
+    entitlements:
+      path: macOS/Tunnel/WarrenTunnel.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+        keychain-access-groups: [$(AppIdentifierPrefix)dev.joaodforce.warren]
+    info:
+      path: macOS/Tunnel/Info.plist
+      properties:
+        WarrenKeychainGroup: $(AppIdentifierPrefix)dev.joaodforce.warren
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+
+  WireGuardGoBridge-macOS:
+    templates: [WireGuardGoBridge]
+    platform: macOS
+    settings:
+      base:
+        SDKROOT: macosx
+        SUPPORTED_PLATFORMS: macosx
+
 schemes:
   Warren-tvOS:
     build:
@@ -226,5 +299,11 @@ schemes:
     build:
       targets:
         Warren-iOS: all
+    run:
+      config: Debug
+  Warren-macOS:
+    build:
+      targets:
+        Warren-macOS: all
     run:
       config: Debug

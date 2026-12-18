@@ -26,7 +26,7 @@ struct AddTunnelView: View {
                     Text("For example Home or Office.")
                 }
                 Section {
-                    TextField("Paste a WireGuard config", text: $config, axis: .vertical)
+                    TextField("WireGuard Config", text: $config, prompt: Text(verbatim: "[Interface]  PrivateKey = …  [Peer]  …"), axis: .vertical)
                         .lineLimit(3...8)
                         .font(.system(.caption, design: .monospaced))
                 } footer: {
