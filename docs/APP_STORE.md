@@ -175,6 +175,8 @@ Each app and extension has a `PrivacyInfo.xcprivacy` with no tracking, no collec
 
 Guideline 5.4 also wants a declaration of what's collected on a screen before the VPN is used. That's the **Your Privacy** screen, which opens on the first launch and from About.
 
+The Apple TV store needs the privacy policy as text, because a TV has no web browser. `python3 tools/appstore.py tvprivacy` fills it in from the privacy page. Run it again when the page changes.
+
 ## Age rating
 
 Answer **No** or **None** to everything: no objectionable content, no web browser, no user-generated content, chat, ads, gambling or purchases. That should give the lowest rating, 4+.

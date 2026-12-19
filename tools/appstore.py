@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Fills in App Store Connect from docs/APP_STORE.md, with Apple's API.
 
-    ASC_ISSUER_ID=... python3 tools/appstore.py text|rating|price|countries|images <folder>|notes <folder>|show
+    ASC_ISSUER_ID=... python3 tools/appstore.py text|rating|price|countries|images <folder>|notes <folder>|tvprivacy|show
 
 The API key is the only AuthKey_*.p8 in ~/.appstoreconnect/private_keys. Running a step
 again is safe: it updates what's there. It never submits anything for review, and it
 doesn't touch App Privacy or the review contact, which are filled in on the website.
 """
-import base64, glob, hashlib, json, os, pathlib, re, ssl, subprocess, sys, time, urllib.error, urllib.request
+import base64, glob, hashlib, html, json, os, pathlib, re, ssl, subprocess, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 BUNDLE_ID = "dev.joaodforce.warren"
@@ -177,6 +177,27 @@ def step_notes():
         else:
             create("appStoreReviewDetails", values, appStoreVersion=link("appStoreVersions", version["id"]))
         print(platform, "notes done")
+
+
+def privacy_text(locale):
+    """The privacy page as plain text."""
+    page = (DOC.parent.parent / "website/warren/privacy/index.html").read_text()
+    language = locale.split("-")[0]
+    part = re.search(rf'<div data-l="{language}"[^>]*>(.*?)(?=<div data-l=|</main>|<script|</body>)', page, re.S)[1]
+    part = re.sub(r"<!--.*?-->|<svg.*?</svg>|<nav.*?</nav>|<footer.*?</footer>", "", part, flags=re.S)
+    part = re.sub(r'<a [^>]*href="(https?://[^"]+)"[^>]*>(.*?)</a>', lambda m: m[2] if m[2] in m[1] else f"{m[2]} ({m[1]})", part, flags=re.S)
+    part = re.sub(r"<li[^>]*>", "\n• ", part)
+    part = re.sub(r"</(h1|h2|h3|p|section|header|ul|div)>|<br ?/?>", "\n\n", part)
+    text = html.unescape(re.sub(r"<[^>]+>", "", part))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(line.strip() for line in text.split("\n"))).strip()
+
+
+def step_tvprivacy():
+    """The Apple TV store shows the policy as text, because a TV has no web browser."""
+    [info] = every(f"/apps/{app_id()}/appInfos")
+    for l in every(f"/appInfos/{info['id']}/appInfoLocalizations"):
+        update("appInfoLocalizations", l["id"], {"privacyPolicyText": privacy_text(l["attributes"]["locale"])})
+        print(l["attributes"]["locale"], "done")
 
 
 def step_rating():
