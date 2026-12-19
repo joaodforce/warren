@@ -6,18 +6,24 @@
 
 <p align="center">A free, open source WireGuard® client for Apple TV, with iPhone and Mac apps that sync your tunnels through iCloud.</p>
 
-> **Status:** early development. Nothing to install yet.
+> **Status:** version 0.1.0 was submitted to the App Store on December 18, 2026, and is waiting for Apple's review. Until it's out, you can [build it yourself](#building).
 
 ## Why
 
-The official WireGuard app doesn't run on Apple TV, and the third-party clients that do are paid. tvOS 17 opened up VPN apps, so Warren aims to be a free, open alternative.
+The official WireGuard app doesn't run on Apple TV, and the third-party clients that do are paid. tvOS 17 opened up VPN apps, so Warren is a free, open alternative.
 
-## Roadmap
+Warren isn't a VPN service and includes no servers. You bring a WireGuard config from your own server or your VPN provider.
 
-1. ✅ **Project setup.** Name, logo, repo, bundle IDs, App Group and iCloud container.
-2. 🚧 **A tunnel on Apple TV.** Port WireGuardKit and the packet tunnel extension to tvOS, with a simple TV interface.
-3. 🚧 **iOS companion with iCloud sync.** Connect on the iPhone itself, and save profiles to your CloudKit private database so they show up on the Apple TV automatically.
-4. 🚧 **Easier setup, then release.** Set up the TV from the iPhone app, or from a web page on your local network. Then TestFlight and the App Store.
+## What it does
+
+- **Connects your Apple TV, iPhone, iPad and Mac** to your WireGuard server, one tunnel at a time. On the Mac, you can also connect from the menu bar.
+- **Syncs tunnels through your own iCloud**, so one you add on your iPhone shows up on the TV. You can also keep a tunnel on one device only.
+- **Sets up the TV without typing keys on the remote**, with your iPhone or a web page on your local network.
+- **Reads configs** from a QR code, a picture of one, a `.conf` file or pasted text, on the iPhone, iPad and Mac.
+- **Tells you when the server doesn't answer**, instead of only saying it's connected.
+- **Collects nothing.** No ads, accounts or tracking: see the [privacy policy](https://joaodforce.com/warren/privacy).
+
+It needs tvOS 17, iOS 17, iPadOS 17 or macOS 14, or later. For help, see the [support page](https://joaodforce.com/warren).
 
 ## Building
 
@@ -56,7 +62,7 @@ A tunnel's config, with its private key, is stored in the device's keychain, whe
 
 ### Adding a tunnel on the TV
 
-The + button offers three ways:
+**Add Tunnel** offers three ways:
 
 - **Set Up with iPhone** uses Apple's DeviceDiscoveryUI. The TV finds iPhones and iPads on the same network that are signed in to its iCloud account or family, and the two apps talk over a connection the system encrypts. It needs an Apple TV 4K.
 - **Set Up via Local Web Page** serves one page from the TV. The server only runs while that screen is open. It stops after a tunnel is added, or after 10 minutes.
@@ -70,11 +76,11 @@ Tunnels sync through the CloudKit container `iCloud.dev.joaodforce.warren`, in t
 
 Every way of adding a tunnel has a **Sync with iCloud** switch, on by default. With it off, the tunnel stays on that device and is never uploaded. You can change it later in the tunnel's options. Turning it off removes the tunnel from iCloud and your other devices.
 
-**Status: early.** On real devices, adding a tunnel has synced both ways between an iPhone and an Apple TV, and deleting it on either one removed it from the other. Offline changes and conflicts haven't been tested yet.
+Sync has been tested on real devices, including with Apple's production servers through TestFlight. Changes made offline, and conflicting changes on two devices, haven't been tested yet.
 
 ### Simulators
 
-VPN tunnels don't run in the Simulator. Both apps build and open there, but to add and connect tunnels you need real devices on tvOS 17 or iOS 17 or later, signed with a paid developer account. [TESTING.md](TESTING.md) explains how to run a disposable WireGuard server for that.
+VPN tunnels don't run in the Simulator. The Apple TV, iPhone and iPad apps build and open there, but to add and connect tunnels you need real devices, or a Mac, and a build signed with a paid developer account. [TESTING.md](TESTING.md) explains how to run a disposable WireGuard server for that.
 
 ### Languages
 
