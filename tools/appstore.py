@@ -111,7 +111,7 @@ def app_id():
 
 
 def versions():
-    editable = [v for v in every(f"/apps/{app_id()}/appStoreVersions") if v["attributes"]["appVersionState"] == "PREPARE_FOR_SUBMISSION"]
+    editable = [v for v in every(f"/apps/{app_id()}/appStoreVersions") if v["attributes"]["appVersionState"] in ("PREPARE_FOR_SUBMISSION", "REJECTED", "METADATA_REJECTED")]
     return {v["attributes"]["platform"]: v for v in editable}
 
 
@@ -168,7 +168,8 @@ def step_notes():
         steps = re.search(rf"\*\*{heading}:\*\*\n+```text\n(.*?)\n```", section, re.S)[1]
         config = (folder / f"review-{file}.conf").read_text().strip()
         assert config.startswith("[Interface]") and "[Peer]" in config and "PresharedKey" in config
-        values = {"notes": template.replace("[STEPS]", steps).replace("[CONFIG]", config), "demoAccountRequired": False}
+        extra = re.search(r"\*\*Mac entitlement:\*\*\n+```text\n(.*?)\n```", section, re.S)[1] + "\n\n" if platform == "MAC_OS" else ""
+        values = {"notes": template.replace("[EXTRA]", extra).replace("[STEPS]", steps).replace("[CONFIG]", config), "demoAccountRequired": False}
         assert len(values["notes"]) <= 4000
         version = versions()[platform]
         review = call("GET", f"/appStoreVersions/{version['id']}/appStoreReviewDetail").get("data")
