@@ -31,7 +31,7 @@ npx wrangler pages deploy website --project-name warren-site --branch main
 
 The rest of joaodforce.com redirects elsewhere. Its redirect rule skips `/warren`, `/warren/…` and `/.well-known/acme-challenge/…`, which Cloudflare uses to check the domain. The `email_off` comments in the pages stop Cloudflare from replacing the support address with a script.
 
-**Name:** try `Warren` first. On December 18, a search of the US and Brazilian stores showed many apps with Warren in a longer name, mostly schools, counties and an investment app, but none called just "Warren". Only creating the record shows whether it's free. If it's taken, use the fallback below.
+**Name:** `Warren WG`, chosen on December 18, 2026. `Warren` and `Warren VPN` were taken. Only the store uses it: on the devices the app is still called Warren.
 
 ## Text
 
@@ -39,8 +39,7 @@ Names and subtitles can have 30 characters, promotional text 170, keywords 100. 
 
 ### English
 
-- **Name:** Warren
-- **Fallback name:** Warren: VPN Tunnels
+- **Name:** Warren WG
 - **Subtitle:** Client for WireGuard VPNs
 - **Keywords:** tunnel,remote,access,home,server,network,private,secure,sync,qr,config,homelab,router,nas,tv
 - **Promotional text:** Your own VPN, on your Apple TV. Add a tunnel on your iPhone, iPad or Mac, and it shows up on the TV. Free, open source, with no ads and no tracking.
@@ -81,8 +80,7 @@ Warren is not a VPN service and includes no servers. You need a WireGuard config
 
 ### Português (Brasil)
 
-- **Name:** Warren
-- **Fallback name:** Warren: Túneis VPN
+- **Name:** Warren WG
 - **Subtitle:** Cliente para VPNs WireGuard
 - **Keywords:** túnel,acesso,remoto,casa,servidor,rede,privada,segura,sincronizar,qr,homelab,roteador,nas,tv
 - **Promotional text:** Sua própria VPN na Apple TV. Adicione um túnel no iPhone, iPad ou Mac e ele aparece na TV. Grátis, de código aberto, sem anúncios nem rastreamento.
@@ -123,8 +121,7 @@ O Warren não é um serviço de VPN e não inclui servidores. Você precisa de u
 
 ### Español
 
-- **Name:** Warren
-- **Fallback name:** Warren: Túneles VPN
+- **Name:** Warren WG
 - **Subtitle:** Cliente para VPN WireGuard
 - **Keywords:** túnel,acceso,remoto,casa,servidor,red,privada,segura,sincronizar,qr,homelab,router,nas,tv
 - **Promotional text:** Tu propia VPN en el Apple TV. Agrega un túnel en tu iPhone, iPad o Mac y aparece en la TV. Gratis, de código abierto, sin anuncios ni rastreo.
