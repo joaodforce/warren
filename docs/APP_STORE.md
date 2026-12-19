@@ -205,23 +205,60 @@ Other countries restrict VPN apps too. This list hasn't been checked country by 
 
 ## Notes for App Review
 
+Each platform's version has its own notes: the opening, how to test on that platform, and the ending. `[CONFIG]` is replaced with that platform's test config when they're sent to Apple.
+
 ```text
-Warren is a free, open source client for WireGuard VPN servers that the user already has. It is not a VPN service: we run no servers, and there are no accounts or purchases. It uses NEPacketTunnelProvider and NETunnelProviderManager.
+Warren is a free, open source client for WireGuard VPN servers that the user already has. It is not a VPN service: we run no servers for users, and there are no accounts or purchases. It uses NEPacketTunnelProvider and NETunnelProviderManager.
 
 We collect no data. The app says so on its first screen, "Your Privacy", and in About.
 
 HOW TO TEST
-1. Use this test config, which connects to a server we set up for review:
-   [PASTE A WORKING TEST CONFIG HERE]
-2. iPhone, iPad or Mac: tap +, then Paste Config. Paste it, name it and save. Allow VPN configurations, then turn the tunnel on.
-3. Apple TV: sign in to the same iCloud account, and the tunnel appears by itself. Or choose Add Tunnel > Set Up via Local Web Page, open the address shown on the TV in a browser on the same network, and paste the config there.
+[STEPS]
 
-If the server can't be reached, the app shows "No answer from the server". That is expected behavior.
+TEST CONFIG
+This connects to a server we set up only for App Review. Please use it on one device at a time. Copy everything between the lines.
+
+--------------------
+[CONFIG]
+--------------------
+
+If the server can't be reached, the app shows "No answer from the server". If that happens with this config, please contact us and we'll fix it right away.
 
 The full source code: https://github.com/joaodforce/warren
 ```
 
-Reviewers need a server they can reach from the internet. The local test server in `TESTING.md` isn't one. Make a config only for review, and remove it afterwards. Never commit it.
+**iPhone and iPad:**
+
+```text
+1. Open Warren and tap Continue on the privacy screen.
+2. Tap +, then paste the config below (or copy it and tap Paste from Clipboard). Type a name and tap Save. Allow the VPN configuration when iOS asks.
+3. Turn the tunnel on. It should show Connected within a few seconds.
+4. To check it, open http://10.66.0.1 in Safari. That page is only reachable through the tunnel. Normal web browsing works too.
+```
+
+**Apple TV:**
+
+```text
+1. Open Warren and choose Continue on the privacy screen.
+2. Choose Add Tunnel, then Set Up via Local Web Page. On a computer or phone on the same network, open the address shown on the TV, paste the config below, name it and save it. No typing on the TV is needed.
+3. Allow the VPN configuration when tvOS asks.
+4. Select the tunnel to connect. It should show Connected within a few seconds, and other apps then use the tunnel.
+```
+
+**Mac:**
+
+```text
+1. Open Warren and click Continue on the privacy screen.
+2. Click +, then Paste Config. Paste the config below, type a name and save it. Allow the VPN configuration when macOS asks.
+3. Click Connect. It should show Connected within a few seconds.
+4. To check it, open http://10.66.0.1 in Safari. That page is only reachable through the tunnel. Normal web browsing works too.
+```
+
+The test server is only for review, and it reaches the internet but no private network. The configs are kept outside this repository, in a folder with `review-iPhone.conf`, `review-TV.conf` and `review-Mac.conf`. **Never commit them.** To send the notes again:
+
+```sh
+python3 tools/appstore.py notes <folder>
+```
 
 ## Screenshots
 
@@ -266,7 +303,7 @@ To deploy: [CloudKit Console](https://icloud.developer.apple.com) > the containe
 3. The support address receiving mail.
 4. The code on the public `main` branch. The links in the app point there, and the encryption answer depends on it.
 5. The CloudKit schema in production.
-6. A test server for App Review (not needed for internal TestFlight).
+6. The test server for App Review running and reachable from the internet, checked on mobile data.
 
 [docs]: https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/
 [export]: https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/

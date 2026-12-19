@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Fills in App Store Connect from docs/APP_STORE.md, with Apple's API.
 
-    ASC_ISSUER_ID=... python3 tools/appstore.py text|rating|price|countries|images <promo folder>|show
+    ASC_ISSUER_ID=... python3 tools/appstore.py text|rating|price|countries|images <folder>|notes <folder>|show
 
 The API key is the only AuthKey_*.p8 in ~/.appstoreconnect/private_keys. Running a step
 again is safe: it updates what's there. It never submits anything for review, and it
@@ -133,12 +133,11 @@ def read_text():
         }
         for name, limit in {"name": 30, "subtitle": 30, "keywords": 100, "promotionalText": 170, "description": 4000}.items():
             assert len(text[locale][name]) <= limit, f"{locale} {name} is too long"
-    notes = re.search(r"## Notes for App Review\n+```text\n(.*?)\n```", doc, re.S)[1]
-    return text, notes
+    return text
 
 
 def step_text():
-    text, notes = read_text()
+    text = read_text()
     [info] = every(f"/apps/{app_id()}/appInfos")
     update("appInfos", info["id"], {}, {"primaryCategory": link("appCategories", CATEGORY)})
     current = {l["attributes"]["locale"]: l["id"] for l in every(f"/appInfos/{info['id']}/appInfoLocalizations")}
@@ -157,13 +156,27 @@ def step_text():
                 update("appStoreVersionLocalizations", current[locale]["id"], values)
             else:
                 create("appStoreVersionLocalizations", {"locale": locale, **values}, appStoreVersion=link("appStoreVersions", version["id"]))
+        print(platform, "text done")
+
+
+def step_notes():
+    """The folder holds the test configs, one for each platform. They're private: never commit them."""
+    folder = pathlib.Path(sys.argv[2]).expanduser()
+    section = DOC.read_text().split("## Notes for App Review\n")[1].split("\n## ")[0]
+    template = re.search(r"```text\n(.*?)\n```", section, re.S)[1]
+    for platform, (heading, file) in {"IOS": ("iPhone and iPad", "iPhone"), "TV_OS": ("Apple TV", "TV"), "MAC_OS": ("Mac", "Mac")}.items():
+        steps = re.search(rf"\*\*{heading}:\*\*\n+```text\n(.*?)\n```", section, re.S)[1]
+        config = (folder / f"review-{file}.conf").read_text().strip()
+        assert config.startswith("[Interface]") and "[Peer]" in config and "PresharedKey" in config
+        values = {"notes": template.replace("[STEPS]", steps).replace("[CONFIG]", config), "demoAccountRequired": False}
+        assert len(values["notes"]) <= 4000
+        version = versions()[platform]
         review = call("GET", f"/appStoreVersions/{version['id']}/appStoreReviewDetail").get("data")
-        values = {"notes": notes, "demoAccountRequired": False}
         if review:
             update("appStoreReviewDetails", review["id"], values)
         else:
             create("appStoreReviewDetails", values, appStoreVersion=link("appStoreVersions", version["id"]))
-        print(platform, "text done")
+        print(platform, "notes done")
 
 
 def step_rating():
