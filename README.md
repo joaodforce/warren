@@ -6,7 +6,7 @@
 
 <p align="center">A free, open source WireGuard® client for Apple TV, with iPhone and Mac apps that sync your tunnels through iCloud.</p>
 
-> **Status:** version 0.1.0 was submitted to the App Store on December 18, 2026, and is waiting for Apple's review. Until it's out, you can [build it yourself](#building).
+> **Status:** version 0.1.0 was submitted to the App Store as **Warren WG** on December 18, 2026, and is waiting for Apple's review. Until it's out, you can [build it yourself](#building).
 
 ## Why
 
@@ -23,7 +23,7 @@ Warren isn't a VPN service and includes no servers. You bring a WireGuard config
 - **Tells you when the server doesn't answer**, instead of only saying it's connected.
 - **Collects nothing.** No ads, accounts or tracking: see the [privacy policy](https://joaodforce.com/warren/privacy).
 
-It needs tvOS 17, iOS 17, iPadOS 17 or macOS 14, or later. For help, see the [support page](https://joaodforce.com/warren).
+It needs tvOS 17, iOS 17, iPadOS 17 or macOS 14, or later. It's in English, Brazilian Portuguese and Spanish. For help, see the [support page](https://joaodforce.com/warren) or write to support@joaodforce.com.
 
 ## Building
 
