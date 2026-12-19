@@ -40,7 +40,7 @@ Names and subtitles can have 30 characters, promotional text 170, keywords 100. 
 ### English
 
 - **Name:** Warren WG
-- **Subtitle:** Client for WireGuard VPNs
+- **Subtitle:** VPN client for WireGuard
 - **Keywords:** tunnel,remote,access,home,server,network,private,secure,sync,qr,config,homelab,router,nas,tv
 - **Promotional text:** Your own VPN, on your Apple TV. Add a tunnel on your iPhone, iPad or Mac, and it shows up on the TV. Free, open source, with no ads and no tracking.
 
@@ -81,7 +81,7 @@ Warren is not a VPN service and includes no servers. You need a WireGuard config
 ### Português (Brasil)
 
 - **Name:** Warren WG
-- **Subtitle:** Cliente para VPNs WireGuard
+- **Subtitle:** Cliente VPN para WireGuard
 - **Keywords:** túnel,acesso,remoto,casa,servidor,rede,privada,segura,sincronizar,qr,homelab,roteador,nas,tv
 - **Promotional text:** Sua própria VPN na Apple TV. Adicione um túnel no iPhone, iPad ou Mac e ele aparece na TV. Grátis, de código aberto, sem anúncios nem rastreamento.
 
@@ -122,7 +122,7 @@ O Warren não é um serviço de VPN e não inclui servidores. Você precisa de u
 ### Español
 
 - **Name:** Warren WG
-- **Subtitle:** Cliente para VPN WireGuard
+- **Subtitle:** Cliente VPN para WireGuard
 - **Keywords:** túnel,acceso,remoto,casa,servidor,red,privada,segura,sincronizar,qr,homelab,router,nas,tv
 - **Promotional text:** Tu propia VPN en el Apple TV. Agrega un túnel en tu iPhone, iPad o Mac y aparece en la TV. Gratis, de código abierto, sin anuncios ni rastreo.
 
