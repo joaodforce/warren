@@ -27,6 +27,10 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).PacketTunnelProvider</string>
 	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
 	<key>WarrenAppGroup</key>
 	<string>$(WARREN_APP_GROUP)</string>
 </dict>

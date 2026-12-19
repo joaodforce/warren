@@ -148,6 +148,9 @@ targets:
       path: tvOS/Tunnel/WarrenTunnel.entitlements
     info:
       path: tvOS/Tunnel/Info.plist
+      properties:
+        # App Store Connect refuses the upload without it. Xcode only adds it by itself on iOS.
+        UIRequiredDeviceCapabilities: [arm64]
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "3"
