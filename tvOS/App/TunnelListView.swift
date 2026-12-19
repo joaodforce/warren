@@ -74,6 +74,9 @@ struct TunnelListView: View {
                 .mask(Rectangle().padding(.horizontal, -80).padding(.vertical, -16))
             }
             .padding(.horizontal, 80)
+            // The background only reaches the screen's edges if the content does, and with no
+            // tunnels the list is narrower.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background { Theme.background }
             .navigationTitle("Tunnels")
             #if DEBUG
