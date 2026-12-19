@@ -2,6 +2,8 @@
 
 Everything to enter in App Store Connect, and why. Checked against Apple's pages on December 18, 2026.
 
+`tools/appstore.py` fills in the text, age rating, price, countries and images from this file, with Apple's API. App Privacy, content rights and the review contact are filled in on the website.
+
 Nothing here has been submitted. Still to do by hand is under [Before the first upload](#before-the-first-upload).
 
 ## App record

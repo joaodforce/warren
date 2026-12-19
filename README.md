@@ -45,6 +45,7 @@ Warren is one universal app: the tvOS, iOS and macOS apps share the bundle ID `d
 | `scripts` | Builds the Go library during the Xcode build |
 | `website` | The support and privacy pages, at joaodforce.com/warren |
 | `marketing` | Makes the App Store images from screenshots |
+| `tools` | Fills in App Store Connect from `docs/APP_STORE.md` |
 | `docs` | What to enter in App Store Connect, and why |
 
 Warren uses WireGuardKit from [a fork of wireguard-apple](https://github.com/joaodforce/wireguard-apple/tree/tvos-support) that adds tvOS support. The `WireGuardGoBridge` targets build wireguard-go with Go as part of the build.
