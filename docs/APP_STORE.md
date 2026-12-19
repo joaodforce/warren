@@ -208,7 +208,7 @@ Other countries restrict VPN apps too. This list hasn't been checked country by 
 Each platform's version has its own notes: the opening, how to test on that platform, and the ending. `[CONFIG]` is replaced with that platform's test config when they're sent to Apple.
 
 ```text
-Warren is a free, open source client for WireGuard VPN servers that the user already has. It is not a VPN service: we run no servers for users, and there are no accounts or purchases. It uses NEPacketTunnelProvider and NETunnelProviderManager.
+Warren is a client only. It does not provide a VPN service, servers or accounts: users connect to WireGuard servers they run or already have access to (for example at home or at work), similar to the official WireGuard app. It is free and open source, with no purchases. It uses NEPacketTunnelProvider and NETunnelProviderManager.
 
 We collect no data. The app says so on its first screen, "Your Privacy", and in About.
 
