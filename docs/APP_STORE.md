@@ -207,12 +207,20 @@ Other countries restrict VPN apps too. This list hasn't been checked country by 
 
 ## Notes for App Review
 
-Each platform's version has its own notes: the opening, how to test on that platform, and the ending. `[CONFIG]` is replaced with that platform's test config when they're sent to Apple.
+Each platform's version has its own notes: the opening, how to test on that platform, and the ending. `[CONFIG]` is replaced with that platform's test config when they're sent to Apple, and `[EXTRA]` with the entitlement explanation on the Mac.
+
+Apple's automated check asked for the VPN answers and the entitlement explanation on December 19, 2026.
 
 ```text
 Warren is a client only. It does not provide a VPN service, servers or accounts: users connect to WireGuard servers they run or already have access to (for example at home or at work), similar to the official WireGuard app. It is free and open source, with no purchases. It uses NEPacketTunnelProvider and NETunnelProviderManager.
 
-We collect no data. The app says so on its first screen, "Your Privacy", and in About.
+Answers about VPN data:
+1. What user information is the app collecting using VPN? None. We do not run any VPN servers or provide a VPN service. We do not collect, log or receive any user information or VPN traffic. Traffic goes directly from the device to the server the user configured.
+2. For what purposes? None, because we collect no data. Tunnel configurations are stored in the keychain on the user's device and, if the user leaves iCloud sync on, in the user's own private iCloud database, which we cannot access. The app has no analytics, ads or tracking.
+3. Will the data be shared with third parties? No. We have no data to share, sell or store.
+Privacy policy: https://joaodforce.com/warren/privacy
+
+[EXTRA]We collect no data. The app says so on its first screen, "Your Privacy", and in About.
 
 HOW TO TEST
 [STEPS]
@@ -254,6 +262,12 @@ The full source code: https://github.com/joaodforce/warren
 2. Click +, then Paste Config. Paste the config below, type a name and save it. Allow the VPN configuration when macOS asks.
 3. Click Connect. It should show Connected within a few seconds.
 4. To check it, open http://10.66.0.1 in Safari. That page is only reachable through the tunnel. Normal web browsing works too.
+```
+
+**Mac entitlement:**
+
+```text
+com.apple.security.network.server: this entitlement is required and is used only by the packet tunnel extension (WarrenTunnel.appex), not by the main app. WireGuard runs over UDP. The extension uses wireguard-go, which binds a local UDP socket and receives encrypted packets from the user's WireGuard server on it. In the App Sandbox, binding that socket and receiving those packets is denied without this entitlement, so the tunnel cannot work. The extension does not run a web, FTP or other server.
 ```
 
 The test server is only for review, and it reaches the internet but no private network. The configs are kept outside this repository, in a folder with `review-iPhone.conf`, `review-TV.conf` and `review-Mac.conf`. **Never commit them.** To send the notes again:
