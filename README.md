@@ -6,7 +6,9 @@
 
 <p align="center">A free, open source WireGuard® client for Apple TV, with iPhone and Mac apps that sync your tunnels through iCloud.</p>
 
-> **Status:** version 0.1.0 was submitted to the App Store as **Warren WG** on December 18, 2026, and is waiting for Apple's review. Until it's out, you can [build it yourself](#building).
+<p align="center"><a href="https://apps.apple.com/us/app/warren-wg/id6849371619"><b>Get Warren WG for Apple TV on the App Store</b></a></p>
+
+> **Status:** the Apple TV app is out. The iPhone, iPad and Mac apps are still in Apple's review. Until they're out, you can [build them yourself](#building).
 
 ## Why
 
